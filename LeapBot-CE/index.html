@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="LeapBot-CE: Learning Cloud-Edge Interfaces for Asynchronous World Action Models. CVPR 2027.">
+  <meta name="keywords" content="Cloud-Edge, World Action Model, Asynchronous Policy, Planning Tokens, Embodied Intelligence, Manipulation">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeapBot-CE — Learning Cloud-Edge Interfaces for Asynchronous World Action Models</title>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PYVRSFMDRL');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="icon" href="../Personal/assets/figures/daojie.png">
+
+  <style>
+    :root {
+      --c1: #2563EB;      /* blue   — cloud */
+      --c1-light: #60A5FA;
+      --c1-dark: #1D4ED8;
+      --c2: #0D9488;      /* teal   — edge */
+      --c2-light: #2DD4BF;
+      --c3: #F59E0B;
+      --success: #10B981;
+      --bg-dark: #0B1220;
+      --bg-card: #131C2E;
+      --text-light: #F8FAFC;
+      --text-muted: #94A3B8;
+      --section-light: #F8FAFC;
+      --section-alt: #F0FDFA;
+      --border-light: #E2E8F0;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: #1E293B; line-height: 1.7;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+
+    .nav {
+      position: fixed; top:0; left:0; right:0; z-index:1000;
+      background: rgba(11,18,32,0.8); backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.3s;
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 2rem;
+    }
+    .nav-brand { font-weight: 800; font-size: 1.1rem; }
+    .nav-brand span {
+      background: linear-gradient(135deg, var(--c1-light), var(--c2-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none; font-size: 0.875rem;
+      font-weight: 500; margin-left: 2rem; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    .hero {
+      background: linear-gradient(160deg, #0B1220 0%, #1E3A8A 34%, #115E59 68%, #131C2E 100%);
+      padding: 8rem 2rem 5rem; text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content:''; position: absolute; inset:0;
+      background: radial-gradient(ellipse 70% 50% at 24% 26%, rgba(37,99,235,0.22), transparent),
+                  radial-gradient(ellipse 50% 40% at 76% 72%, rgba(13,148,136,0.20), transparent);
+    }
+    .hero::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:120px;
+      background: linear-gradient(to bottom, transparent, #0B1220);
+    }
+    .hero-content { position:relative; z-index:1; max-width:1020px; margin:0 auto; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(37,99,235,0.18); border: 1px solid rgba(96,165,250,0.28);
+      padding: 0.4rem 1rem; border-radius: 100px; font-size: 0.8rem;
+      color: var(--c1-light); font-weight: 500; margin-bottom: 1.5rem;
+    }
+    .hero-badge .dot {
+      width:6px; height:6px; border-radius:50%;
+      background: var(--c3); animation: blink 2s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .hero h1 {
+      font-size: clamp(1.75rem,3.8vw,2.85rem); font-weight:800; color:#fff;
+      line-height:1.22; letter-spacing:-0.03em; margin-bottom:1.5rem;
+    }
+    .hero h1 .gt {
+      background: linear-gradient(135deg, var(--c1-light), var(--c2-light), #5EEAD4);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .hero-authors { font-size:0.98rem; color:var(--text-muted); margin-bottom:0.5rem; line-height:1.9; }
+    .hero-authors a { color:var(--c1-light); text-decoration:none; font-weight:500; }
+    .hero-authors a:hover { text-decoration:underline; }
+    .hero-affil { font-size:0.85rem; color:rgba(148,163,184,0.72); margin-bottom:0.6rem; line-height:1.9; }
+    .hero-note { font-size:0.78rem; color:rgba(148,163,184,0.55); margin-bottom:2.4rem; }
+    .hero-actions { display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; }
+    .btn {
+      display:inline-flex; align-items:center; gap:0.5rem;
+      padding:0.7rem 1.5rem; border-radius:12px; font-size:0.9rem;
+      font-weight:600; text-decoration:none; transition:all 0.3s; border:none; cursor:pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--c1), var(--c1-dark));
+      color:#fff; box-shadow:0 4px 20px rgba(37,99,235,0.4);
+    }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(37,99,235,0.5); }
+    .btn-ghost {
+      background:rgba(255,255,255,0.06); color:#fff;
+      border:1px solid rgba(255,255,255,0.12); backdrop-filter:blur(10px);
+    }
+    .btn-ghost:hover { background:rgba(255,255,255,0.12); transform:translateY(-2px); }
+    .btn:disabled { opacity:0.55; cursor:default; transform:none !important; box-shadow:none; }
+
+    .stats {
+      background: var(--bg-dark); border-top:1px solid rgba(255,255,255,0.04);
+      border-bottom:1px solid rgba(255,255,255,0.04);
+    }
+    .stats-inner {
+      max-width:1100px; margin:0 auto; padding:2.5rem 2rem;
+      display:grid; grid-template-columns:repeat(4,1fr); gap:2rem; text-align:center;
+    }
+    .stat-val {
+      font-size:2rem; font-weight:800;
+      background: linear-gradient(135deg, var(--c1-light), var(--c2-light));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .stat-label {
+      font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;
+      font-weight:600; text-transform:uppercase; letter-spacing:0.06em;
+    }
+
+    .section { padding:5rem 2rem; }
+    .section.light { background:var(--section-light); }
+    .section.alt { background:var(--section-alt); }
+    .section.dark {
+      background: linear-gradient(160deg, var(--bg-dark), #1E293B 55%, var(--bg-card));
+      color: var(--text-light);
+    }
+    .inner { max-width:1000px; margin:0 auto; }
+    .stitle { font-size:2rem; font-weight:800; text-align:center; letter-spacing:-0.02em; margin-bottom:0.75rem; }
+    .stitle .gt {
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .ssub { text-align:center; color:#64748B; max-width:760px; margin:0 auto 3rem; font-size:1.02rem; }
+    .dark .ssub { color:var(--text-muted); }
+
+    .abstract-card {
+      background:#fff; border-radius:20px; padding:3rem;
+      box-shadow:0 4px 30px rgba(0,0,0,0.05); border:1px solid var(--border-light);
+      font-size:1.02rem; line-height:1.85; color:#475569;
+    }
+    .abstract-card strong { color:#1E293B; }
+
+    .fig { margin-bottom:3rem; }
+    .fig img {
+      width:100%; border-radius:16px;
+      box-shadow:0 8px 40px rgba(0,0,0,0.08); border:1px solid var(--border-light);
+      background:#fff;
+    }
+    .fig-cap {
+      margin-top:1rem; font-size:0.9rem; color:#64748B;
+      text-align:center; line-height:1.7;
+    }
+    .dark .fig img { box-shadow:0 8px 40px rgba(0,0,0,0.3); border-color:rgba(255,255,255,0.06); }
+    .dark .fig-cap { color:var(--text-muted); }
+    .fig-row {
+      display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:start;
+    }
+    .fig-row .fig { margin-bottom:0; }
+    @media(max-width:820px) { .fig-row { grid-template-columns:1fr; } }
+
+    .feat-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+    .feat-card {
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07);
+      border-radius:16px; padding:2rem; transition:all 0.3s; position:relative; overflow:hidden;
+    }
+    .feat-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background: linear-gradient(90deg, var(--c1-light), var(--c2-light));
+      opacity:0; transition:opacity 0.3s;
+    }
+    .feat-card:hover { background:rgba(255,255,255,0.07); transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,0.2); }
+    .feat-card:hover::before { opacity:1; }
+    .feat-icon {
+      width:48px; height:48px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.25rem; margin-bottom:1rem;
+    }
+    .feat-icon.blue   { background:rgba(37,99,235,0.22);  color:var(--c1-light); }
+    .feat-icon.teal   { background:rgba(13,148,136,0.22);  color:var(--c2-light); }
+    .feat-icon.amber  { background:rgba(245,158,11,0.20); color:var(--c3); }
+    .feat-icon.green  { background:rgba(16,185,129,0.18); color:var(--success); }
+    .feat-card h3 { font-size:1.1rem; font-weight:700; margin-bottom:0.5rem; color:#fff; }
+    .feat-card p { font-size:0.9rem; color:var(--text-muted); line-height:1.65; }
+
+    .res-card {
+      background:#fff; border-radius:16px; overflow:hidden;
+      box-shadow:0 4px 20px rgba(0,0,0,0.05); border:1px solid var(--border-light);
+    }
+    .res-header {
+      padding:1.25rem 1.5rem; font-weight:700; font-size:1rem;
+      border-bottom:1px solid var(--border-light);
+      background: linear-gradient(135deg, rgba(37,99,235,0.06), rgba(13,148,136,0.05));
+    }
+    .res-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    .res-table th, .res-table td { padding:0.75rem 1rem; text-align:center; }
+    .res-table th {
+      font-weight:600; font-size:0.76rem; text-transform:uppercase;
+      letter-spacing:0.04em; color:#64748B; border-bottom:2px solid var(--border-light);
+      background:#F8FAFC;
+    }
+    .res-table td { border-bottom:1px solid #F1F5F9; }
+    .res-table tr:last-child td { border-bottom:none; }
+    .res-table .ours {
+      background: linear-gradient(135deg, rgba(37,99,235,0.09), rgba(13,148,136,0.07));
+      font-weight:700;
+    }
+    .res-table .ours td:first-child { color:var(--c1-dark); font-weight:700; }
+    .res-table .best { color:var(--c1-dark); font-weight:800; }
+    .res-table .gain { color:var(--c2); font-weight:800; }
+    .res-table .drop { color:#DC2626; font-weight:800; }
+    .res-table .cat td {
+      background:#F1F5F9; font-size:0.72rem; font-weight:700;
+      text-transform:uppercase; letter-spacing:0.08em; color:#64748B;
+    }
+    .res-wrap { display:grid; gap:2.5rem; }
+    .res-note {
+      font-size:0.82rem; color:#94A3B8; margin-top:0.85rem; line-height:1.6;
+      padding:0 1.5rem 1.25rem;
+    }
+    .tbl-scroll { overflow-x:auto; }
+
+    .loss-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-top:1.5rem; }
+    .loss-item {
+      background:#fff; border:1px solid var(--border-light); border-radius:12px;
+      padding:1.15rem 1.25rem;
+    }
+    .loss-item code {
+      font-family:'JetBrains Mono',monospace; font-size:0.95rem; font-weight:600;
+    }
+    .loss-item .lg-b { color:var(--c1-dark); }
+    .loss-item .lg-t { color:var(--c2); }
+    .loss-item .lg-n { color:#475569; }
+    .loss-item p { font-size:0.83rem; color:#64748B; margin-top:0.35rem; line-height:1.55; }
+    @media(max-width:640px) { .loss-grid { grid-template-columns:1fr; } }
+
+    .spec-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; margin-bottom:2.5rem; }
+    .spec-card {
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09);
+      border-radius:14px; padding:1.5rem 1.25rem; text-align:center;
+    }
+    .spec-card .sc-val {
+      font-size:1.65rem; font-weight:800; line-height:1.2;
+      background: linear-gradient(135deg, var(--c1-light), var(--c2-light));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .spec-card .sc-label {
+      font-size:0.73rem; color:var(--text-muted); margin-top:0.45rem;
+      font-weight:600; text-transform:uppercase; letter-spacing:0.05em; line-height:1.5;
+    }
+    @media(max-width:700px) { .spec-grid { grid-template-columns:1fr; } }
+
+    .bib-box {
+      background:var(--bg-card); border-radius:16px; padding:2rem;
+      border:1px solid rgba(255,255,255,0.08); position:relative; overflow-x:auto;
+    }
+    .bib-box pre {
+      font-family:'JetBrains Mono',monospace; font-size:0.82rem;
+      color:var(--text-muted); line-height:1.8; white-space:pre;
+    }
+    .copy-btn {
+      position:absolute; top:1rem; right:1rem;
+      background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12);
+      color:var(--text-muted); padding:0.4rem 0.8rem; border-radius:8px;
+      font-size:0.75rem; cursor:pointer; transition:all 0.2s;
+    }
+    .copy-btn:hover { background:rgba(255,255,255,0.15); color:#fff; }
+
+    .footer {
+      background:var(--bg-dark); padding:3rem 2rem;
+      border-top:1px solid rgba(255,255,255,0.05); text-align:center;
+    }
+    .footer-links { margin-bottom:1rem; }
+    .footer-links a {
+      color:var(--text-muted); font-size:1.25rem; margin:0 0.75rem;
+      text-decoration:none; transition:color 0.2s;
+    }
+    .footer-links a:hover { color:#fff; }
+    .footer p { font-size:0.8rem; color:rgba(148,163,184,0.4); }
+    .footer a { color:rgba(148,163,184,0.6); }
+
+    .fu { opacity:0; transform:translateY(30px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .fu.vis { opacity:1; transform:translateY(0); }
+
+    @media(max-width:768px) {
+      .stats-inner, .feat-grid { grid-template-columns:1fr 1fr; }
+      .hero { padding:7rem 1.5rem 4rem; }
+      .nav-links { display:none; }
+      .abstract-card { padding:2rem; }
+    }
+    @media(max-width:480px) {
+      .stats-inner { grid-template-columns:1fr 1fr; }
+      .feat-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand"><span>LeapBot-CE</span></div>
+    <div class="nav-links">
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#deployment">Deployment</a>
+      <a href="https://github.com/LeapWM/leapbot-ce" target="_blank"><i class="fab fa-github"></i> Code</a>
+      <a href="./static/paper/LeapBot-CE.pdf"><i class="fas fa-file-pdf"></i> Paper</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> CVPR 2027 &middot; Under Review</div>
+    <h1>
+      LeapBot-CE<br>
+      <span class="gt">Learning Cloud-Edge Interfaces for</span><br>
+      <span class="gt">Asynchronous World Action Models</span>
+    </h1>
+    <div class="hero-authors">
+      <a href="https://daojiepeng.github.io/Personal/">Daojie PENG</a><sup>1</sup> &middot;
+      <a href="https://huggingface.co/weila2">Lang Zhang</a><sup>2</sup> &middot;
+      <a href="https://scholar.google.com/citations?user=9V9TxjYAAAAJ&amp;hl=en">Pei Liu</a><sup>3</sup> &middot;
+      <a href="https://orcid.org/0009-0007-1353-8597">Nanfang Zheng</a><sup>4</sup> &middot;
+      <a href="https://zheng-joe-lee.github.io/">Zheng Li</a><sup>1</sup> &middot;
+      Mingyue Feng<sup>2</sup> &middot;
+      Yaonong Wang<sup>2</sup> &middot;
+      <a href="https://personal.hkust-gz.edu.cn/junma/index.html">Jun Ma</a><sup>3</sup>
+    </div>
+    <div class="hero-affil">
+      <sup>1</sup> The Hong Kong University of Science and Technology (Guangzhou) &middot;
+      <sup>2</sup> Zhejiang Leapmotor Technology Co., Ltd.<br>
+      <sup>3</sup> The Hong Kong University of Science and Technology &middot;
+      <sup>4</sup> Southeast University
+    </div>
+    <div class="hero-note">
+      arXiv preprint coming soon
+    </div>
+    <div class="hero-actions">
+      <a href="./static/paper/LeapBot-CE.pdf" class="btn btn-primary"><i class="fas fa-file-pdf"></i> Download PDF</a>
+      <a href="https://github.com/LeapWM/leapbot-ce" class="btn btn-ghost" target="_blank"><i class="fab fa-github"></i> Code</a>
+      <a href="#" class="btn btn-ghost" aria-disabled="true" onclick="return false;"><i class="ai ai-arxiv"></i> arXiv (soon)</a>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stats-inner">
+    <div><div class="stat-val">77.7%</div><div class="stat-label">LIBERO Retention @ D=40</div></div>
+    <div><div class="stat-val">85.6%</div><div class="stat-label">RoboTwin Retention @ D=80</div></div>
+    <div><div class="stat-val">105&times;</div><div class="stat-label">Planning Payload Reduction</div></div>
+    <div><div class="stat-val">85%</div><div class="stat-label">Real Robot @ 0&ndash;400 ms Delay</div></div>
+  </div>
+</section>
+
+<section class="section light" id="abstract">
+  <div class="inner fu">
+    <h2 class="stitle">Abstract</h2>
+    <div class="abstract-card">
+      <p>Remote deployment allows robots to access large embodied foundation models, but inference latency can make cloud representations <strong>stale before they are used for action generation</strong>. We introduce <strong>LeapBot-CE</strong>, a training and deployment interface that decouples remote model computation from local action adaptation. A <strong>planning-token codec</strong> compresses a pretrained video expert's per-layer states into compact tokens, which a local action expert combines with current visual and proprioceptive inputs to generate actions.</p>
+      <br>
+      <p>To make this interface robust to temporal mismatch, <strong>paired-age supervision</strong> trains with fresh and stale cloud representations paired with the same current observations and action target, keeping backbone weights fixed while optimizing interface adapters. Using a 5B cloud backbone and a 1.02B local action expert, LeapBot-CE retains <strong>77.7% of synchronous success on LIBERO</strong> and <strong>93.8% on RoboTwin</strong> with eight-step execution at a 40-step delay window, twice the training window.</p>
+      <br>
+      <p>At this delay, removing stale-condition supervision reduces LIBERO success from 70.7% to <strong>4.4%</strong>, highlighting the importance of explicitly training under temporal mismatch. The codec reduces the dynamic planning payload by <strong>105&times;</strong> to 0.34&thinsp;MB, and we further profile the cloud&ndash;robot split on an RTX 4090D and Jetson AGX Orin. These results demonstrate that an interface trained across temporal mismatch can support local action adaptation using compact cloud representations at delays beyond those encountered during training.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section dark">
+  <div class="inner fu">
+    <h2 class="stitle" style="color:#fff">Key <span class="gt">Contributions</span></h2>
+    <p class="ssub">Separate the foundation model from the robot &mdash; and learn the interface that survives the network in between.</p>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon blue"><i class="fas fa-cloud"></i></div>
+        <h3>Cloud&ndash;Edge Interface for Asynchronous WAMs</h3>
+        <p>Remote foundation computation is separated from embodiment-specific action adaptation through a learned planning-token codec. It compresses a 36.1&thinsp;MB layer-wise cache to 0.34&thinsp;MB (105&times;), while the local expert combines returned tokens with current vision and proprioception.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon teal"><i class="fas fa-clock"></i></div>
+        <h3>Paired-Age Training</h3>
+        <p>Paired-age flow matching jointly trains the codec and local expert using fresh and stale cloud conditions paired with the same current observations and action target. On LIBERO this yields 70.7% success at D=40 versus 4.4% without stale-condition supervision.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon amber"><i class="fas fa-chart-line"></i></div>
+        <h3>Generalization Beyond Training Delays</h3>
+        <p>Delay sweeps span four LIBERO suites and 50 RoboTwin tasks. With eight-step execution, RoboTwin success remains 75.1% (85.6% retention) at D=80 &mdash; four times the maximum training delay.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon green"><i class="fas fa-microchip"></i></div>
+        <h3>Hardware-Validated Deployment</h3>
+        <p>An RTX 4090D / Jetson AGX Orin split measures the communication and local-compute costs of the cloud&ndash;robot division. Median payload delivery falls from 3,167&thinsp;ms to 43&thinsp;ms; the real robot keeps 85% success under 0&ndash;400&thinsp;ms added delay.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section light" id="method">
+  <div class="inner fu">
+    <h2 class="stitle">Method <span class="gt">Overview</span></h2>
+    <p class="ssub">A planning-token codec carries scene context across the network; a local action expert grounds every action in fresh sensing and trains across representation ages.</p>
+
+    <div class="fig">
+      <img src="./static/images/LeapBot-CE_system.png" alt="LeapBot-CE cloud-edge system architecture">
+      <p class="fig-cap"><strong>Fig. 1.</strong> Planning tokens connect cloud computation with fresh edge grounding. <strong>(a) Deployment:</strong> the cloud codec encoder spatially pools, depth-mixes, and compresses values from one Wan prefill into <em>z</em> (56 tokens, 0.34&thinsp;MB on LIBERO). A separate edge reconstruction stage broadcasts <em>z</em> to 30 layers with learned K/V scales. Planning KV, projected current-view tokens, and action KV join mixed attention; current proprioception and static language enter cross-attention. <strong>(b) Training:</strong> same-episode fresh/stale payloads share cloud/codec and edge weights; both calls share current observations, noisy actions <em>x</em><sub>&sigma;</sub>, timestep &sigma;, and flow target &epsilon;&nbsp;&minus;&nbsp;<em>a</em><sub>t</sub>. The video backbone, VAE, SigLIP, and text encoder remain frozen.</p>
+    </div>
+
+    <div class="fig-row">
+      <div class="fig">
+        <img src="./static/images/LeapBot-CE_teaser.jpg" alt="LeapBot-CE deployment concept">
+        <p class="fig-cap"><strong>Fig. 2.</strong> Deployment concept. A shared cloud foundation model serves compact planning tokens over an asynchronous link, while each robot keeps a local action expert grounded in fresh sensing. Paired-age training exposes the interface to fresh and aged cloud contexts against the same current action target.</p>
+      </div>
+      <div>
+        <h3 style="font-size:1.15rem; font-weight:800; letter-spacing:-0.01em; margin-bottom:0.35rem;">The Interface, in Three Parts</h3>
+        <p style="font-size:0.92rem; color:#64748B; line-height:1.7;">
+          The cloud supplies a <strong style="color:#1E293B">scene-level planning representation</strong>, not a
+          reconstruction of the unobservable present. Current views and proprioception ground state-sensitive
+          decisions on the robot, keeping instantaneous state access independent of a network round trip.
+        </p>
+        <div class="loss-grid">
+          <div class="loss-item">
+            <code><span class="lg-b">z</span> = f<sub class="lg-b">codec</sub>(&#123;V<sub>j</sub>&#125;)</code>
+            <p>Spatial pooling &amp; depth mixing collapse a 36.1&thinsp;MB layer-wise cache into 56 &times; 3072 bf16 tokens &mdash; 0.34&thinsp;MB.</p>
+          </div>
+          <div class="loss-item">
+            <code><span class="lg-t">K</span><sup class="lg-t">plan</sup><sub class="lg-t">j</sub> = s<sup>k</sup><sub>j</sub>z</code>
+            <p>Tied broadcast reconstructs per-layer K/V slots with 60 learned scalars, preserving the action expert's layer-wise interface.</p>
+          </div>
+          <div class="loss-item">
+            <code><span class="lg-n">q</span><sup class="lg-n">a</sup><sub class="lg-n">j</sub> &middot; [K<sup>plan</sup>; K<sup>edge</sup>; k<sup>a</sup>]</code>
+            <p>Mixed attention joins planning tokens, a Top-5 SigLIP visual prefix, and action states; proprioception enters cross-attention.</p>
+          </div>
+          <div class="loss-item">
+            <code>&#8466; = (1&minus;&lambda;)&#8466;<sub class="lg-b">fresh</sub> + &lambda;&#8466;<sub class="lg-t">stale</sub></code>
+            <p>Paired-age flow matching supervises both cloud ages against the same current action chunk, with &lambda; ramped to 0.5.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="inner fu">
+    <h2 class="stitle">Experimental <span class="gt">Results</span></h2>
+    <p class="ssub">Under frame-delay evaluation on LIBERO and RoboTwin 2.0 &mdash; 2,000 and 2,500 episodes per window &mdash; LeapBot-CE holds its success long after the cloud representation has aged.</p>
+
+    <div class="fig">
+      <img src="./static/images/LeapBot-CE_delay.png" alt="Retained success under frame delay on LIBERO and RoboTwin">
+      <p class="fig-cap"><strong>Fig. 3.</strong> Retained success under frame delay. <strong>(a)</strong> Four-suite LIBERO macro. <strong>(b)</strong> Fifty-task RoboTwin 2.0 macro with matched eight-step execution chunks. LeapBot-CE preserves current robot inputs while its cloud representation ages; baselines receive aged observation streams. Vertical markers indicate the maximum training delay, D<sub>train</sub>&nbsp;=&nbsp;20.</p>
+    </div>
+
+    <div class="res-wrap">
+      <div class="res-card">
+        <div class="res-header">LIBERO &nbsp;&middot;&nbsp; Success under frame delay (%) &nbsp;&middot;&nbsp; 2,000 episodes per cell</div>
+        <div class="tbl-scroll">
+          <table class="res-table">
+            <thead>
+              <tr><th>System</th><th>D=0</th><th>10</th><th>20</th><th>40</th><th>Retention</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>FastWAM</td><td>97.1</td><td>44.7</td><td>12.6</td><td>2.7</td><td>2.8%</td></tr>
+              <tr><td>StarWAM-MoT</td><td>97.4</td><td>45.5</td><td>15.2</td><td>2.9</td><td>3.0%</td></tr>
+              <tr><td>StarWAM-SharedDiT</td><td>98.3</td><td>56.1</td><td>20.5</td><td>3.4</td><td>3.5%</td></tr>
+              <tr><td>OpenWAM</td><td>99.2</td><td>77.1</td><td>46.6</td><td>13.4</td><td>13.5%</td></tr>
+              <tr class="ours">
+                <td>LeapBot-CE</td>
+                <td>91.0</td>
+                <td class="best">83.7</td><td class="best">79.7</td><td class="best">70.7</td>
+                <td class="best">77.7%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="res-note">Released baselines age the complete observation stream; LeapBot-CE ages only the cloud input and keeps current local sensing. Retention is D40/D0. A 64.2-percentage-point gap separates LeapBot-CE from the strongest comparator at D=40. Per-suite results: Spatial 81.0%, Object 75.0%, Goal 67.2%, Long 59.4% at D=40.</p>
+      </div>
+
+      <div class="res-card">
+        <div class="res-header">RoboTwin 2.0 &nbsp;&middot;&nbsp; 50 dual-arm tasks &nbsp;&middot;&nbsp; 2,500 episodes per cell</div>
+        <div class="tbl-scroll">
+          <table class="res-table">
+            <thead>
+              <tr><th>System</th><th>D=0</th><th>10</th><th>20</th><th>40</th><th>60</th><th>80</th><th>r(80)</th></tr>
+            </thead>
+            <tbody>
+              <tr class="cat"><td colspan="8">Matched execution chunk: 8 steps</td></tr>
+              <tr><td>StarWAM-MoT</td><td>85.5</td><td>78.0</td><td>45.0</td><td>14.7</td><td>10.4</td><td>8.4</td><td>9.8%</td></tr>
+              <tr class="ours">
+                <td>LeapBot-CE</td>
+                <td class="best">87.7</td><td class="best">86.1</td><td class="best">85.3</td>
+                <td class="best">82.3</td><td class="best">79.8</td><td class="best">75.1</td>
+                <td class="best">85.6%</td>
+              </tr>
+              <tr class="cat"><td colspan="8">Reference &mdash; requires 16-step chunk</td></tr>
+              <tr><td>AHA-WAM</td><td>93.5</td><td>78.7</td><td>54.3</td><td>29.6</td><td>18.6</td><td>15.2</td><td>16.2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="res-note">At D=80 &mdash; four times the maximum training delay &mdash; LeapBot-CE keeps 75.1% success, a 75.8-percentage-point advantage over StarWAM-MoT under the same eight-step cadence. RoboTwin retention at D=40 is 93.8% of synchronous success.</p>
+      </div>
+
+      <div class="fig" style="margin:0.5rem 0;">
+        <img src="./static/images/LeapBot-CE_qualitative.png" alt="Qualitative comparison on LIBERO-Object at D=20">
+        <p class="fig-cap"><strong>Fig. 4.</strong> LIBERO-Object under the same task and delay window D&nbsp;=&nbsp;20. <strong>(a)</strong> LeapBot-CE completes the episode by t&nbsp;=&nbsp;134 with a realized delay of <em>k</em>&nbsp;=&nbsp;16 at the first replan. <strong>(b)</strong> The released FastWAM single system stalls past t&nbsp;=&nbsp;392 and fails.</p>
+      </div>
+
+      <div class="res-card">
+        <div class="res-header">Mechanism Ablations &nbsp;&middot;&nbsp; LIBERO success (%) &nbsp;&middot;&nbsp; 2,000 episodes per cell</div>
+        <div class="tbl-scroll">
+          <table class="res-table">
+            <thead>
+              <tr><th>Variant</th><th>D=0</th><th>10</th><th>20</th><th>40</th></tr>
+            </thead>
+            <tbody>
+              <tr class="ours"><td>Deployed paired-age codec</td><td>91.0</td><td>83.7</td><td>79.7</td><td>70.7</td></tr>
+              <tr class="cat"><td colspan="5">Training construction</td></tr>
+              <tr><td>Fresh-only (&lambda;<sub>max</sub>&nbsp;=&nbsp;0)</td><td>95.3</td><td>48.6</td><td>18.9</td><td class="drop">4.4</td></tr>
+              <tr><td>Single-branch random-age</td><td>80.1</td><td>76.2</td><td>73.3</td><td>68.3</td></tr>
+              <tr><td>Stale ramp to &lambda;<sub>max</sub>&nbsp;=&nbsp;1</td><td>88.0</td><td>85.9</td><td>81.0</td><td>73.4</td></tr>
+              <tr><td>Cloud-free training (edge-only)</td><td>71.4</td><td>71.4</td><td>71.4</td><td>71.4</td></tr>
+              <tr><td>w/o cloud proprioception</td><td>90.5</td><td>81.4</td><td>77.6</td><td>67.8</td></tr>
+              <tr class="cat"><td colspan="5">Cloud content and local observations</td></tr>
+              <tr><td>Cross-episode cloud cache (swap)<sup>&dagger;</sup></td><td>64.1</td><td>56.2</td><td>50.1</td><td>38.5</td></tr>
+              <tr><td>Delayed local observations<sup>&dagger;</sup></td><td>91.0</td><td>39.4</td><td>14.8</td><td class="drop">4.1</td></tr>
+              <tr><td>w/o edge prefix<sup>&dagger;</sup></td><td>77.0</td><td>70.2</td><td>66.4</td><td>59.5</td></tr>
+              <tr><td>w/o cloud cache at inference<sup>&dagger;</sup></td><td>&lt;0.1</td><td>&lt;0.1</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr class="cat"><td colspan="5">Interface references</td></tr>
+              <tr><td>Frozen producer, w/o LoRA</td><td>91.5</td><td>84.3</td><td>81.2</td><td>70.1</td></tr>
+              <tr><td>Full cache + pooled grounding (36&thinsp;MB)</td><td>91.9</td><td>85.1</td><td>79.8</td><td>69.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="res-note"><sup>&dagger;</sup>Inference-only change to the deployed checkpoint. Fresh-only training reaches 95.3% synchronously but collapses to 4.4% at D=40 &mdash; <strong>stale-condition supervision is the decisive ingredient</strong>. Delaying local observations alongside the cloud input drops D=40 success to 4.1%, identifying current sensing as the other half of the deployment contract. The full 36&thinsp;MB cache reference reaches only 69.0% at D=40 against the codec's 70.7% at 0.34&thinsp;MB.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section dark" id="deployment">
+  <div class="inner fu">
+    <h2 class="stitle" style="color:#fff">Hardware <span class="gt">Deployment</span></h2>
+    <p class="ssub">RTX 4090D cloud (48&thinsp;GB) &harr; Jetson AGX Orin edge (32&thinsp;GB, 50&thinsp;W) over campus Wi-Fi. Batch-one bf16 profiling: 32-action chunks, ten denoising steps.</p>
+
+    <div class="spec-grid">
+      <div class="spec-card"><div class="sc-val">0.34 MB</div><div class="sc-label">Planning payload<br>vs 36.1 MB raw cache</div></div>
+      <div class="spec-card"><div class="sc-val">43 ms</div><div class="sc-label">Median payload delivery<br>vs 3,167 ms raw</div></div>
+      <div class="spec-card"><div class="sc-val">2.36 s</div><div class="sc-label">Median serial replan<br>0.423 replans/s</div></div>
+    </div>
+
+    <div class="res-card" style="margin-bottom:3rem; background:#fff;">
+      <div class="res-header" style="color:#1E293B;">4090D / Orin Latency Breakdown (ms) &nbsp;&middot;&nbsp; mean / p50 / p95</div>
+      <div class="tbl-scroll">
+        <table class="res-table" style="color:#1E293B;">
+          <thead>
+            <tr><th>Stage</th><th>Component</th><th>Mean</th><th>p50</th><th>p95</th></tr>
+          </thead>
+          <tbody>
+            <tr class="cat"><td colspan="5">Cloud &mdash; RTX 4090D</td></tr>
+            <tr><td>Cloud</td><td style="text-align:left; padding-left:1.5rem;">VAE encode + prefill</td><td>32.51</td><td>32.45</td><td>32.75</td></tr>
+            <tr><td>Cloud</td><td style="text-align:left; padding-left:1.5rem;">Planning codec</td><td>0.106</td><td>0.106</td><td>0.107</td></tr>
+            <tr class="cat"><td colspan="5">Network</td></tr>
+            <tr><td>Network</td><td style="text-align:left; padding-left:1.5rem;">Codec payload (0.34&thinsp;MB)</td><td>48.78</td><td class="best">42.86</td><td>97.33</td></tr>
+            <tr><td>Network</td><td style="text-align:left; padding-left:1.5rem;">Raw cache (36.1&thinsp;MB)</td><td>3189.58</td><td>3166.88</td><td>3435.02</td></tr>
+            <tr class="cat"><td colspan="5">Edge &mdash; Jetson AGX Orin</td></tr>
+            <tr><td>Edge</td><td style="text-align:left; padding-left:1.5rem;">SigLIP + prefix projection</td><td>29.82</td><td>28.52</td><td>36.57</td></tr>
+            <tr><td>Edge</td><td style="text-align:left; padding-left:1.5rem;">KV reconstruction</td><td>4.72</td><td>4.64</td><td>5.08</td></tr>
+            <tr><td>Edge</td><td style="text-align:left; padding-left:1.5rem;">Raw-cache placement</td><td>131.72</td><td>130.48</td><td>141.65</td></tr>
+            <tr><td>Edge</td><td style="text-align:left; padding-left:1.5rem;">10-step action denoising</td><td>1990.15</td><td>1989.44</td><td>2017.07</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="res-note">Action denoising is the largest measured edge cost, making action-model distillation or fewer denoising steps a complementary direction to the codec's communication savings. Measured Wi-Fi throughput: 11.4/13.4&thinsp;Mbit/s uplink and 86.9/93.7&thinsp;Mbit/s downlink (before/after).</p>
+    </div>
+
+    <div class="fig">
+      <img src="./static/images/LeapBot-CE_realrobot.jpg" alt="Real-robot orange-to-basket rollout under random network delay">
+      <p class="fig-cap"><strong>Fig. 5.</strong> Real-robot orange-to-basket task under random additional network delay of 0&ndash;400&thinsp;ms. <strong>(a)</strong> Workspace. <strong>(b)</strong> Approach, grasp, lift, and place keyframes from one successful rollout.</p>
+    </div>
+
+    <div class="res-card" style="background:#fff;">
+      <div class="res-header" style="color:#1E293B;">Real-Robot Trials &nbsp;&middot;&nbsp; 20 trials per system per condition</div>
+      <div class="tbl-scroll">
+        <table class="res-table" style="color:#1E293B;">
+          <thead>
+            <tr><th>System</th><th>Training</th><th>No added delay</th><th>Random 0&ndash;400 ms</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>FastWAM</td><td>50 grasping demos</td><td>19 / 20 &nbsp;(95%)</td><td>6 / 20 &nbsp;(30%)</td></tr>
+            <tr class="ours"><td>LeapBot-CE</td><td>50 grasping demos</td><td>19 / 20 &nbsp;(95%)</td><td class="best">17 / 20 &nbsp;(85%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="res-note">Both systems are fine-tuned with the same 50 demonstrations and are equally capable without injected delay. Under random additional network delay, LeapBot-CE holds an observed 55-percentage-point advantage &mdash; the cloud&ndash;edge interface pays off exactly where the network is unreliable.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section light" id="bibtex">
+  <div class="inner fu">
+    <h2 class="stitle">Citation</h2>
+    <p class="ssub">If you find LeapBot-CE useful for your research, please cite our paper.</p>
+    <div class="bib-box" style="background:#0F172A;">
+      <button class="copy-btn" onclick="copyBib()"><i class="fas fa-copy"></i> Copy</button>
+      <pre id="bib-code">@inproceedings{peng2027leapbotce,
+  title     = {LeapBot-CE: Learning Cloud-Edge Interfaces for Asynchronous World Action Models},
+  author    = {Peng, Daojie and Zhang, Lang and Liu, Pei and Zheng, Nanfang and
+               Li, Zheng and Feng, Mingyue and Wang, Yaonong and Ma, Jun},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2027},
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-links">
+    <a href="./static/paper/LeapBot-CE.pdf" title="Paper"><i class="fas fa-file-pdf"></i></a>
+    <a href="https://github.com/LeapWM/leapbot-ce" target="_blank" title="Code"><i class="fab fa-github"></i></a>
+    <a href="https://daojiepeng.github.io/Personal/" title="Authors"><i class="fas fa-user"></i></a>
+  </div>
+  <p>Website template inspired by <a href="https://github.com/nerfies/nerfies.github.io" target="_blank">Nerfies</a>.</p>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(es => {
+    es.forEach(e => { if(e.isIntersecting) e.target.classList.add('vis'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fu').forEach(el => obs.observe(el));
+
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if(t) t.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  });
+
+  window.addEventListener('scroll', () => {
+    document.querySelector('.nav').style.background =
+      window.scrollY > 50 ? 'rgba(11,18,32,0.95)' : 'rgba(11,18,32,0.8)';
+  });
+
+  function copyBib() {
+    const t = document.getElementById('bib-code').innerText;
+    navigator.clipboard.writeText(t).then(() => {
+      const b = document.querySelector('.copy-btn');
+      b.innerHTML = '<i class="fas fa-check"></i> Copied!';
+      setTimeout(() => b.innerHTML = '<i class="fas fa-copy"></i> Copy', 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
