@@ -25,7 +25,7 @@ Academic portfolio including publications, patents, and education background.
 
 > [Project Page](https://daojiepeng.github.io/CloudEdgeVLA/) · [Paper](https://arxiv.org/abs/2608.00569)
 
-*AAAI 2027 (Under Review)*
+*ICLR 2027 (Under Review)*
 
 ### SSTG-Nav
 
@@ -33,7 +33,7 @@ Academic portfolio including publications, patents, and education background.
 
 > [Project Page](https://daojiepeng.github.io/SSTG-Nav/) · [Paper](https://arxiv.org/abs/2608.00527) · [Code](https://github.com/DaojiePENG/sstg-nav-bench)
 
-*AAAI 2027 (Under Review)*
+*CVPR 2027 (Under Review)*
 
 ### AttenA+
 
@@ -49,7 +49,7 @@ Academic portfolio including publications, patents, and education background.
 
 > [Project Page](https://daojiepeng.github.io/LOVON/) · [Paper](https://arxiv.org/abs/2507.06747) · [Code](https://github.com/DaojiePENG/LOVON)
 
-*TMECH 2026 (Under Review)*
+*IEEE TMECH 2026 (Accepted)*
 
 ### SOL-Nav
 
@@ -65,7 +65,7 @@ Academic portfolio including publications, patents, and education background.
 
 > [Project Page](https://daojiepeng.github.io/LiteViLNet/) · [Paper](https://arxiv.org/abs/2605.21007) · [Code](https://github.com/Bingtao-Wang/LiteViLNet)
 
-*RAL 2026 (Under Review)*
+*ICRA 2027 (Under Review)*
 
 ---
 
