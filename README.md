@@ -41,7 +41,7 @@ Academic portfolio including publications, patents, and education background.
 
 > [Project Page](https://daojiepeng.github.io/AttenA/) · [Paper](https://arxiv.org/abs/2605.13548) · [Code](https://github.com/DaojiePENG/AttenA-Plus)
 
-*NeurIPS 2026 (Under Review)*
+*ICRA 2027 (Under Review)*
 
 ### LOVON
 
