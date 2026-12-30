@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#030914">
+  <meta name="description" content="A benchmark for language-orchestrated whole-body interaction. Add a gesture mid-stride, compare four humanoids, and explore what an earlier instruction still requires.">
+  <title>WB-Interact · Language-Orchestrated Whole-Body Interaction</title>
+  <link rel="canonical" href="https://daojiepeng.github.io/WB-Interact/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="WB-Interact · A Benchmark for Language-Orchestrated Whole-Body Interaction">
+  <meta property="og:description" content="Can a humanoid follow the next instruction and keep doing what you already asked? Explore the motion, frame by frame.">
+  <meta property="og:image" content="https://daojiepeng.github.io/WB-Interact/view/cover.jpg">
+  <meta property="og:url" content="https://daojiepeng.github.io/WB-Interact/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style/site.css">
+  <script src="motion/traces.js" defer></script>
+  <script src="view/waist.js" defer></script>
+  <script src="view/scores.js" defer></script>
+  <script src="view/site.js" defer></script>
+  <script src="motion/motion.js" defer></script>
+  <script src="motion/kinematics.js" defer></script>
+  <script src="motion/model.js" defer></script>
+  <script src="motion/scene.js" defer></script>
+  <script src="motion/measure.js" defer></script>
+  <script src="motion/studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#studio">Skip to motion studio</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="pulse" viewBox="0 0 40 32"><path d="M2 18h5c7 0 6-14 13-14s6 14 13 14h5M2 27h36" stroke="currentColor" stroke-width="3.7" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M7.5 4v16M16.5 4v16" stroke="currentColor" stroke-width="4.4"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4H6m14 0v14" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+</svg>
+<header id="mast">
+ <div class="shell navrow">
+  <a href="#top" class="brand"><svg aria-hidden="true"><use href="#pulse"/></svg>WB-Interact</a>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu <span></span></button>
+  <nav id="nav" aria-label="Main">
+   <a href="#studio">Motion studio</a><a href="#robots">Robots</a><a href="#replays">Experiments</a><a href="#benchmark">Benchmark</a><a href="#films">Films</a>
+   <a class="external" href="https://huggingface.co/datasets/DaojiePENG/wb-interact" target="_blank" rel="noopener">Dataset <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </nav>
+ </div>
+</header>
+<main>
+<section id="top" class="hero">
+ <div class="cinema" data-look="orbit">
+  <video id="ambient" playsinline muted preload="none" poster="view/orbit.webp" aria-hidden="true"></video>
+ </div>
+ <div class="shell fold">
+  <div class="intro">
+   <p class="eyebrow"><i></i> Humanoid motion &nbsp; / &nbsp; Research project</p>
+   <h1>WB-<span>Interact</span></h1>
+   <p class="title">A Benchmark for Language-Orchestrated<br class="wide"> Whole-Body Interaction</p>
+   <p class="lead">“Keep walking. Raise your left arm. Now swing your right arm back.” What should a robot keep doing as each new request arrives?</p>
+   <div class="actions">
+    <button class="action primary" data-film="feature"><svg aria-hidden="true"><use href="#play"/></svg> Watch film <small>01:00</small></button>
+    <a class="action" href="#studio">Try the studio <svg aria-hidden="true"><use href="#down"/></svg></a>
+   </div>
+  </div>
+  <div class="reel" role="group" aria-label="Hero scenes">
+   <button id="ambientPlay" class="round" aria-label="Play background video"><svg aria-hidden="true"><use href="#play"/></svg></button>
+   <button class="clip" data-look="orbit" aria-pressed="true">Portrait<i></i></button>
+   <button class="clip" data-look="room" aria-pressed="false">In motion<i></i></button>
+   <button class="clip" data-look="side" aria-pressed="false">Sidestep<i></i></button>
+  </div>
+ </div>
+ <dl class="shell scale">
+  <div><dt>217,216</dt><dd>Public G1 sequences</dd></div>
+  <div><dt>42,109</dt><dd>Scored episodes</dd></div>
+  <div><dt>6,804</dt><dd>Episodes with overlapping layers</dd></div>
+  <div><dt>876</dt><dd>Mid-gesture requests in 870 episodes</dd></div>
+ </dl>
+</section>
+<section id="studio" class="section shell">
+ <div class="overline">01 <i></i> Motion studio</div>
+ <div class="headline"><h2>One more request,<br><em>mid-stride.</em></h2>
+ <p>Walk forward, raise one arm and turn the waist. Before either gesture ends, add a sweep of the other arm. Try moving the same cues to a sidestep or timing them to a foot lift.</p></div>
+ <div id="presets" class="choices" role="group" aria-label="Motion examples">
+   <button data-example="source" aria-pressed="true">Original timing</button><button data-example="feet" aria-pressed="false">On a foot lift</button><button data-example="side" aria-pressed="false">While sidestepping</button><button data-example="clear" aria-pressed="false">Gait only</button>
+ </div>
+ <div class="desk">
+  <div class="viewport" id="stage">
+    <canvas id="body" aria-label="Rotatable G1 model. Drag to orbit or use the arrow keys." tabindex="0"></canvas>
+    <svg id="marks" aria-hidden="true"></svg>
+    <div class="corners"><span id="motionType">G1 · Reference</span><span id="frame">F242</span></div>
+    <div id="camera" class="camera"><button data-cam="front">Front</button><button data-cam="side">Side</button><button data-cam="reset">Reset view</button></div>
+    <div class="inspect"><label><input id="wrists" type="checkbox" checked> Wrist shift</label><span id="distances"></span></div>
+    <div id="orbitHint">Drag to orbit</div>
+    <button class="round" id="stageRun" aria-label="Play motion"><svg aria-hidden="true"><use href="#play"/></svg></button>
+  </div>
+  <div class="editor">
+    <div class="panelHead"><h3>Give a cue</h3><button class="text" id="undo" disabled>Undo</button></div>
+    <form id="prompt"><label for="sentence" class="sr">Enter an English cue</label><input id="sentence" autocomplete="off" placeholder="Try “turn the waist”" maxlength="130"><button aria-label="Apply cue">↵</button></form>
+    <p class="response" role="status" id="reply">Tap a gesture to remove it or add it at the playhead.</p>
+    <div class="cues" role="group" aria-label="Gesture layers">
+     <button data-part="L" aria-pressed="true"><i></i><span>Raise the left arm<small></small></span><b></b></button>
+     <button data-part="W" aria-pressed="true"><i></i><span>Turn the waist to the right<small></small></span><b></b></button>
+     <button data-part="R" aria-pressed="true"><i></i><span>Sweep the right arm back<small></small></span><b></b></button>
+    </div>
+    <p class="base">Both legs follow the gait. <button id="goSide" class="text">Jump to sidestep →</button></p>
+    <details><summary>Which phrases work?</summary>
+     <p>Try a cue below or combine actions with “and” or “then”. Each gesture has one editable slot. New timing replaces the previous slot.</p>
+     <button class="sample">Raise the left arm and turn the waist</button>
+     <button class="sample">When the left foot lifts, raise the left arm</button>
+     <button class="sample">Turn the waist then sweep the right arm</button>
+     <button class="sample">Remove the waist turn</button>
+     <button class="sample">Just walk</button>
+    </details>
+  </div>
+  <div class="transport">
+   <div class="toolbar">
+    <button class="round" id="run" aria-label="Play motion"><svg aria-hidden="true"><use href="#play"/></svg></button>
+    <button id="restart" aria-label="Replay from the start">↺</button>
+    <output id="seconds">09.68 s</output>
+    <span class="grow"></span>
+    <button id="prevFrame" aria-label="Previous frame">‹</button><button id="nextFrame" aria-label="Next frame">›</button>
+    <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option></select>
+   </div>
+   <div class="tracks">
+    <span>Time (s)</span><div class="ruler"><div id="ticks"></div><input id="time" type="range" min="160" max="599" step="1" value="242" aria-label="G1 reference time"></div>
+    <span>Left arm</span><div data-lane="L" class="lane"></div>
+    <span>Waist</span><div data-lane="W" class="lane"></div>
+    <span>Right arm</span><div data-lane="R" class="lane"></div>
+    <span>Gait</span><div class="gait"><button id="walk">Walk</button><button id="step">Step left</button></div>
+    <span>Left ankle</span><div class="wave"><svg id="leftFoot" viewBox="0 0 600 30" preserveAspectRatio="none"></svg><output id="lh"></output></div>
+    <span>Right ankle</span><div class="wave"><svg id="rightFoot" viewBox="0 0 600 30" preserveAspectRatio="none"></svg><output id="rh"></output></div>
+    <div class="line"><b id="cursor"></b></div>
+   </div>
+   <div class="barNote"><span>Drag a colored bar to retime a cue. Use ← and → to fine-tune it.</span>
+    <div class="actions">
+     <button id="openCues" class="text">Load cues</button><input id="cueFile" type="file" accept="application/json,.json" hidden>
+     <button id="save" class="text">Save cues ↓</button>
+     <button id="share" class="text">Copy link</button>
+    </div>
+   </div>
+   <p id="cueStatus" role="status"></p>
+   <input id="cueLink" hidden readonly aria-label="Link to this cue arrangement">
+  </div>
+ </div>
+ <p class="caption">The studio maps English keywords to three recorded gesture layers and previews G1 motion with forward kinematics at 25 Hz. Both ankles follow the same gait. A foot cue selects the next instant the chosen ankle rises 5 cm above the other. The wrist markers show how the waist turn shifts each hand.</p>
+</section>
+<section id="robots" class="band">
+ <div class="section shell">
+  <div class="overline">02 <i></i> Embodiments</div>
+  <div class="headline"><h2>One timeline.<br><em>Four bodies.</em></h2><p>Proportions and joint axes change where the hands end up. Compare the same frame across bodies, then drop a gesture and check what the G1 evaluator catches.</p></div>
+  <div id="cast" role="group" aria-label="Select a robot for details">
+   <button data-bot="g1" aria-pressed="true"><canvas width="320" height="336" aria-label="Unitree G1 pose"></canvas><span>Unitree <b>G1</b></span><small>Reference</small></button>
+   <button data-bot="x2" aria-pressed="false"><canvas width="320" height="336" aria-label="AgiBot X2 Ultra pose"></canvas><span>AgiBot <b>X2 Ultra</b></span><small>Adapter</small></button>
+   <button data-bot="pm" aria-pressed="false"><canvas width="320" height="336" aria-label="EngineAI PM01 pose"></canvas><span>EngineAI <b>PM01</b></span><small>Adapter</small></button>
+   <button data-bot="oli" aria-pressed="false"><canvas width="320" height="336" aria-label="LimX Oli pose"></canvas><span>LimX <b>Oli</b></span><small>Illustration</small></button>
+  </div>
+  <div class="toolbar">
+    <button class="round" id="castPlay" aria-label="Play robot comparison"><svg aria-hidden="true"><use href="#play"/></svg></button>
+    <output id="castClock">9.68 s</output><input type="range" id="castTime" min="184" max="457" value="242" aria-label="Cross-robot frame"><button id="castReset">Reset ↺</button>
+  </div>
+  <div class="robotInfo">
+   <div><h3 id="robotTitle">Unitree G1 · 29 joints</h3><p id="robotText" role="status">G1 provides the scored reference. Every layer in the example has a testable name in the 124-name public bank.</p></div>
+   <div class="check">
+    <div class="pills" role="group" aria-label="Include in all four replays"><button data-bit="1" aria-pressed="true">Left arm</button><button data-bit="4" aria-pressed="true">Waist</button><button data-bit="2" aria-pressed="true">Right arm</button></div>
+    <div class="audit" role="status"><span>G1 episode <b id="row"></b></span><span>Every layer <b id="every"></b></span></div>
+    <p id="why"></p>
+   </div>
+  </div>
+  <p class="caption">Pre-rendered, height-normalized kinematics. X2 Ultra and PM01 have mapped evaluation subsets. Oli illustrates differences in body proportions. The G1 scores use the full 24-second episode and its original requests, even when a layer is removed.</p>
+ </div>
+</section>
+<section class="section shell" id="replays">
+ <div class="overline">03 <i></i> Paired experiments</div>
+ <div class="headline"><h2>What else <em>changes?</em></h2><p>A turn at the waist can move a hand even when the arm joints follow the same path. Compare two motions at the same instant, then change the request.</p></div>
+ <div class="choices studies" role="group" aria-label="Experiment to inspect">
+  <button data-study="switch" aria-pressed="true">X2 · Change the target</button>
+  <button data-study="waist" aria-pressed="false">G1 · Add a waist turn</button>
+  <button data-study="predictions" aria-pressed="false">G1 · Change the words</button>
+  <button data-study="matched" aria-pressed="false">G1 · Match the gesture</button>
+ </div>
+ <div id="experiment">
+  <div class="panelHead"><h3 id="ask">“Now point to the orange cup.”</h3><span id="kind">X2 Ultra · Simulation</span></div>
+  <div class="pills" id="matchCue" hidden role="group" aria-label="Switch the requested left-arm gesture">
+   <span>Choose a request</span>
+   <button data-match="out" aria-pressed="true">Swing outward</button>
+   <button data-match="in" aria-pressed="false">Reach inward</button>
+  </div>
+  <div id="movieFrame">
+   <video playsinline muted id="study" preload="none" poster="view/switch.webp" aria-label="Synchronized layouts for a pointing task"></video>
+  </div>
+  <div class="sides" id="sides"></div>
+  <div class="toolbar">
+    <button id="studyPlay" class="round" aria-label="Play experiment"><svg aria-hidden="true"><use href="#play"/></svg></button>
+    <output id="studyClock">4.40 s</output>
+    <input id="studyTime" min="0" max="119" type="range" value="29" aria-label="Experiment frame">
+    <button id="minus" aria-label="Step back one frame">‹</button><button id="plus" aria-label="Step forward one frame">›</button>
+  </div>
+  <div id="moment" class="pills" role="group" aria-label="Key moments"></div>
+  <div class="observation"><div><b id="obsValue"></b><span id="obsLabel"></span></div><p id="obsText"></p></div>
+ </div>
+ <p class="caption" id="studyNote"></p>
+</section>
+<section id="benchmark" class="band">
+ <div class="section shell">
+  <div class="overline">04 <i></i> Benchmark</div>
+  <div class="headline"><h2>Change the gait,<br><em>or keep it?</em></h2><p>Each system sees the motion up to an instruction. Its continuation must satisfy a new demand and preserve the parts of the motion that still matter. Switch tasks to see how the ordering changes.</p></div>
+  <div id="tasks" role="group" aria-label="Choose a task">
+   <button data-task="overlay" aria-pressed="true"><b>Overlay</b><span>19,590 episodes</span><p>Add a gesture and keep the gait.</p></button>
+   <button data-task="replace" aria-pressed="false"><b>Replace</b><span>5,318 episodes</span><p>Switch to a new locomotion state.</p></button>
+   <button data-task="mixed" aria-pressed="false"><b>Mixed</b><span>17,201 episodes</span><p>Change gait and add a gesture.</p></button>
+  </div>
+  <div class="scoreboard">
+   <div class="scoreText"><h3 id="metric"></h3><p id="desc"></p><a href="scores.csv" download class="text">Download these scores ↓</a></div>
+   <div class="chart" id="ranking" role="list" aria-live="polite"></div>
+  </div>
+  <p class="caption">Archived prefix evaluation on 42,109 controlled episodes with 157 candidate names. Run 2 averages two training seeds. The other systems have one run each. The comparison includes episodes used for selection. Training data and access to future text vary by model. Replace measures root paths. Prefix length predicts the requested state on this split.</p>
+  <details class="studyResults"><summary>What happens on held-out gesture sources?</summary>
+   <p>We held out 260 sources of gesture layers and trained ARDY under six conditions with three seeds each. The test set contains 590 public episodes and 1,052 motion-capture episodes. All 129 updates come from motion capture. Training and test clips can share the same base recording.</p>
+   <div class="choices" role="group" aria-label="Fixed-budget comparison"><button data-split="independent" aria-pressed="true">Held-out gestures</button><button data-split="core" aria-pressed="false">Core diagnostic</button></div>
+   <div class="contrast" id="contrast" aria-live="polite"></div>
+   <p class="caption">C01 and C11 both train on all active text. C11 also samples windows that begin when a new request arrives. Both use the ALL schedule and 157 candidate names. Pass counts sum three seeds. The 95% intervals resample host clips in pairs after averaging seeds per request. Angle errors cover only the earlier joints during overlap. ALL regenerates the full timeline. Each response can change the motion history available at the next cue.</p>
+  </details>
+ </div>
+</section>
+<section id="films" class="section shell">
+ <div class="overline">05 <i></i> Film collection</div>
+ <div class="headline"><h2>From words<br><em>to motion.</em></h2><p>Watch the one-minute overview, then follow the camera from the feet to the wrists. Each short film focuses on a different part of the problem.</p></div>
+ <div class="filmGrid">
+  <button class="poster big" data-film="feature"><img src="view/room.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 01:00</span><b>WB-Interact</b><small>Project film</small></button>
+  <button class="poster" data-film="home"><img src="view/reach.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 00:24</span><b>In the living room</b><small>Concept render</small></button>
+  <button class="poster" data-film="benchmark"><img src="view/steps.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 00:24</span><b>Three kinds of request</b><small>Benchmark tasks</small></button>
+  <button class="poster" data-film="goal"><img src="view/teal.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 00:24</span><b>Keep pointing</b><small>G1 kinematics</small></button>
+  <button class="poster" data-film="tracking"><img src="view/trio.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 00:14</span><b>Across bodies</b><small>X2 tracking simulation</small></button>
+ </div>
+ <p class="caption">The films follow an instruction from a rendered G1 reference through kinematic edits to tracking in an X2 simulation. Choose a chapter to inspect the motion in context.</p>
+</section>
+<section id="resources">
+ <div class="shell closing">
+  <div class="overline">Resources <i></i> v1.0.1</div>
+  <h2>Let people say<br><em>what should change.</em></h2>
+  <p>We aim to bring vision and language together so a robot can follow a change of plan while keeping track of what still matters.</p>
+  <div class="actions">
+   <a class="action primary" href="https://huggingface.co/datasets/DaojiePENG/wb-interact" target="_blank" rel="noopener">Dataset <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+   <a class="action" href="#benchmark">Evaluation</a>
+   <a id="kit" class="action" href="https://huggingface.co/datasets/DaojiePENG/wb-interact/tree/main/migration_kit" target="_blank" rel="noopener">Robot adapters <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+ </div>
+</section>
+</main>
+<footer><div class="shell"><span>WB-Interact</span><a href="https://bones.studio/" target="_blank" rel="noopener">Motion Data by Bones Studio</a><a href="#top">Back to top ↑</a></div></footer>
+<dialog id="player" aria-labelledby="filmName">
+ <div class="panelHead"><h3 id="filmName">WB-Interact</h3><button id="close" aria-label="Close film">✕</button></div>
+ <video id="film" controls playsinline preload="none" aria-label="English project film"></video>
+ <div class="panelHead"><p id="filmDesc"></p><a href="films/feature.mp4" id="download" download>MP4 ↓</a></div>
+ <div id="chapters" class="pills" role="group" aria-label="Film chapters"></div>
+ <details><summary>Visual transcript</summary><p id="transcript"></p></details>
+</dialog>
+</body>
+</html>
