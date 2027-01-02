@@ -14,11 +14,11 @@
   <meta property="og:url" content="https://daojiepeng.github.io/WB-Interact/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style/site.css">
+  <link rel="stylesheet" href="style/site.css?v=motion">
   <script src="motion/traces.js" defer></script>
   <script src="view/waist.js" defer></script>
   <script src="view/scores.js" defer></script>
-  <script src="view/site.js" defer></script>
+  <script src="view/site.js?v=motion" defer></script>
   <script src="motion/motion.js" defer></script>
   <script src="motion/kinematics.js" defer></script>
   <script src="motion/model.js" defer></script>
@@ -57,7 +57,7 @@
    <p class="title">A Benchmark for Language-Orchestrated<br class="wide"> Whole-Body Interaction</p>
    <p class="lead">“Keep walking. Raise your left arm. Now swing your right arm back.” What should a robot keep doing as each new request arrives?</p>
    <div class="actions">
-    <button class="action primary" data-film="feature"><svg aria-hidden="true"><use href="#play"/></svg> Watch film <small>01:00</small></button>
+    <button class="action primary" data-film="motion"><svg aria-hidden="true"><use href="#play"/></svg> Watch film <small>02:48</small></button>
     <a class="action" href="#studio">Try the studio <svg aria-hidden="true"><use href="#down"/></svg></a>
    </div>
   </div>
@@ -223,15 +223,26 @@
 </section>
 <section id="films" class="section shell">
  <div class="overline">05 <i></i> Film collection</div>
- <div class="headline"><h2>From words<br><em>to motion.</em></h2><p>Watch the one-minute overview, then follow the camera from the feet to the wrists. Each short film focuses on a different part of the problem.</p></div>
+ <div class="headline"><h2>From words<br><em>to motion.</em></h2><p>Follow a request from the first step to a last-minute change of plan. In Motion tells the story. Motion Atlas puts the replays side by side so you can follow a different robot each time.</p></div>
+ <div class="filmDuo">
+  <button class="poster" data-film="motion"><img src="view/motion.webp" alt="" loading="lazy" width="1280" height="720"><span><svg aria-hidden="true"><use href="#play"/></svg> 02:48</span><b>In Motion</b><small>Research film · English + Chinese CC</small></button>
+  <button class="poster" data-film="atlas"><img src="view/atlas.webp" alt="" loading="lazy" width="1280" height="720"><span><svg aria-hidden="true"><use href="#play"/></svg> 02:34</span><b>Motion Atlas</b><small>18 scenes · Instrumental loop</small></button>
+ </div>
+ <div class="filmNote">
+  <p class="caption">The G1 recordings come from our earlier <a href="https://daojiepeng.github.io/EmoPose/" target="_blank" rel="noopener" class="text">EmoPose</a> project. Explore 48 WB-Interact references, 12 offline predictions and 48 X2 Ultra simulations frame by frame in the case viewer.</p>
+  <a class="action" href="films/cases.html">Explore 108 cases <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+ </div>
+ <div class="moreFilms">
+  <h3>Short films</h3>
+  <button data-film="vertical"><svg aria-hidden="true"><use href="#play"/></svg> Vertical cut <small>00:48</small></button>
+ </div>
  <div class="filmGrid">
-  <button class="poster big" data-film="feature"><img src="view/room.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 01:00</span><b>WB-Interact</b><small>Project film</small></button>
+  <button class="poster big" data-film="feature"><img src="view/room.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 01:00</span><b>WB-Interact</b><small>One-minute overview</small></button>
   <button class="poster" data-film="home"><img src="view/reach.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 00:24</span><b>In the living room</b><small>Concept render</small></button>
   <button class="poster" data-film="benchmark"><img src="view/steps.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 00:24</span><b>Three kinds of request</b><small>Benchmark tasks</small></button>
   <button class="poster" data-film="goal"><img src="view/teal.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 00:24</span><b>Keep pointing</b><small>G1 kinematics</small></button>
   <button class="poster" data-film="tracking"><img src="view/trio.webp" alt="" loading="lazy"><span><svg><use href="#play"/></svg> 00:14</span><b>Across bodies</b><small>X2 tracking simulation</small></button>
  </div>
- <p class="caption">The films follow an instruction from a rendered G1 reference through kinematic edits to tracking in an X2 simulation. Choose a chapter to inspect the motion in context.</p>
 </section>
 <section id="resources">
  <div class="shell closing">
@@ -250,7 +261,18 @@
 <dialog id="player" aria-labelledby="filmName">
  <div class="panelHead"><h3 id="filmName">WB-Interact</h3><button id="close" aria-label="Close film">✕</button></div>
  <video id="film" controls playsinline preload="none" aria-label="English project film"></video>
- <div class="panelHead"><p id="filmDesc"></p><a href="films/feature.mp4" id="download" download>MP4 ↓</a></div>
+ <div id="captionLine" hidden></div>
+ <div class="panelHead filmTools">
+  <p id="filmDesc"></p>
+  <div class="filmOptions">
+   <label id="captionControl" hidden>CC
+    <select id="captionLanguage" aria-label="Caption language"><option value="">Off</option><option value="en">English</option><option value="zh">简体中文</option></select>
+   </label>
+   <a id="caseViewer" href="films/cases.html" hidden>Case viewer ↗</a>
+   <button id="repeat" hidden aria-pressed="true">Loop</button>
+   <a href="films/motion.mp4" id="download" download>MP4 ↓</a>
+  </div>
+ </div>
  <div id="chapters" class="pills" role="group" aria-label="Film chapters"></div>
  <details><summary>Visual transcript</summary><p id="transcript"></p></details>
 </dialog>

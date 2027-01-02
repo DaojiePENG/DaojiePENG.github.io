@@ -72,6 +72,14 @@ const UI = (() => {
   look('orbit',running);
 
   const films={
+    vertical:['One more request','Portrait cut with English cues and Chinese titles.',
+      'A G1 keeps walking through three spoken cues. Footage from EmoPose introduces a comparison of eight combinations on one gait. A tiled view shows references, selected offline predictions and X2 tracking. Two virtual scenes exchange a teal and an orange cup. A revised cue redirects the wrist.'],
+    motion:['WB-Interact · In Motion','English narration with English and Chinese captions.',
+      'A G1 steps forward. The left arm reaches up as the waist turns. A second request adds a right-arm swing. The camera rises above 42 reference motions. Real G1 recordings from EmoPose introduce a wall of 48 WB-Interact sequences. Timelines follow the overlap between gestures and the steps underneath. Four models follow the same three requests. A chart compares six systems across 42,109 evaluation episodes. Removing and restoring a gesture tests what the motion preserves. A waist turn redirects both wrists even when the arm angles stay fixed. Four robots replay a sequence. A comparison in simulation shows how the elbow offset changes forearm direction on X2 Ultra. A person asks for a teal cup and changes to orange. Paired simulations swap the cup locations and trace the new pointing direction. The closing screen shows two cues being entered in the motion studio.',
+      [[0,'Opening'],[14.4,'Hardware'],[21.6,'Dataset'],[36,'Layers'],[60,'Models'],[74.4,'Omissions'],[81.6,'Prediction'],[96,'Waist'],[103.2,'Transfer'],[117.6,'Simulation'],[127.2,'Targets'],[153.6,'Closing']]],
+    atlas:['WB-Interact · Motion Atlas','A continuous gallery with an original instrumental score.',
+      'A moving camera introduces 42 G1 references. Two grids show 28 real G1 gestures from EmoPose. A wall of motion references follows. The colored tracks mark requests for the left arm, waist and right arm. Eight variants share the same gait. A second grid shows twelve selected offline predictions. A comparison puts G1, X2 Ultra, PM01 and an illustrative Oli mapping in adjacent columns. Three X2 Ultra simulations share a virtual stage. Four screens show twelve different tracking runs each. Pairs of scenes switch the target from teal to orange. All 48 tracking runs play together before the ending.',
+      [[0,'Opening'],[4.8,'Hardware'],[19.2,'G1 references'],[48,'Layers'],[55.2,'Prediction'],[62.4,'Four robots'],[76.8,'X2 tracking'],[124.8,'Targets'],[139.2,'48 replays']]],
     feature:['WB-Interact','One more request, mid-motion.','A G1 humanoid walks through a rendered home. Its left arm rises and its waist turns. The right arm swings back before the first gesture ends. Four bodies replay the motion. A pair of cups trade places. A pointing plan follows one cup, then switches to the other. The simulated X2 often turns toward the new target briefly and then drifts away.',
       [[0,'At home'],[4.8,'Body layers'],[14.4,'Four bodies'],[19.2,'Pointing'],[32.2,'Simulation'],[43.6,'New target'],[52,'Persistence']]],
     home:['In the living room','A G1 reference sequence in a rendered home.','The robot walks forward, lifts its left arm, rotates its torso and sweeps its right arm back. Close views show the shared motion of the shoulder and waist, followed by a leftward step.'],
@@ -80,9 +88,40 @@ const UI = (() => {
     benchmark:['Three kinds of request','G1 reference motion with overhead paths.','A sidestep continues through an added gesture. A stationary robot starts circling. In the mixed example, an arm moves during the circle. The paths on the right show root translation.',
       [[0,'Portrait'],[4.8,'Overlay'],[12,'Replace'],[16.8,'Mixed']]]
   };
-  let lastTrigger;
-  function openFilm(key,button) {
+  const language=$('captionLanguage');
+  const links={'#in-motion':'motion','#motion-atlas':'atlas','#vertical':'vertical'};
+  let lastTrigger,captionChoice='';
+  const line=$('captionLine');
+  const nativeCC=()=>Boolean(document.fullscreenElement===film || document.webkitFullscreenElement===film ||
+    film.webkitDisplayingFullscreen || document.pictureInPictureElement===film);
+  function drawCaption(){
+    const track=Array.from(film.textTracks).find(t=>t.language===captionChoice);
+    line.hidden=!track || nativeCC() || modal.dataset.cut!=='motion';
+    line.textContent=line.hidden?'':Array.from(track.activeCues||[],c=>c.text).join(' ');
+    line.lang=captionChoice || 'en';
+  }
+  function captions() {
+    for(const track of film.textTracks)
+      track.mode=track.language===captionChoice ? (nativeCC()?'showing':'hidden') : 'disabled';
+    language.value=captionChoice;
+    drawCaption();
+  }
+  for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,captions);
+  for(const event of ['webkitbeginfullscreen','webkitendfullscreen','enterpictureinpicture','leavepictureinpicture'])
+    film.addEventListener(event,captions);
+  language.onchange=()=>{captionChoice=language.value;captions()};
+  film.textTracks.onchange=()=>{
+    if(!modal.open || $('captionControl').hidden || !film.textTracks.length)return;
+    const selected=Array.from(film.textTracks).find(t=>t.mode==='showing');
+    const next=selected?.language || Array.from(film.textTracks).find(t=>t.mode==='hidden')?.language || '';
+    if(next!==captionChoice || (selected && !nativeCC())){
+      captionChoice=next;captions();
+    }
+  };
+  $('repeat').onclick=()=>{film.loop=!film.loop;pressed($('repeat'),film.loop)};
+  function openFilm(key,button,autoplay=true) {
     lastTrigger=button;
+    modal.dataset.cut=key;
     const [name,desc,transcript,chapters=[]]=films[key];
     $('filmName').textContent=name;$('filmDesc').textContent=desc;$('transcript').textContent=transcript;
     modal.querySelector('details').open=false;
@@ -94,14 +133,50 @@ const UI = (() => {
       const n=chapters.filter(([start])=>film.currentTime>=start).length-1;
       list('#chapters button').forEach((b,i)=>pressed(b,n===i));
     };
-    film.poster='view/'+key+'.webp'; film.src='films/'+key+'.mp4';
+    film.setAttribute('aria-label',name);
+    film.replaceChildren();
+    $('captionControl').hidden=key!=='motion';
+    if(key==='motion'){
+      for(const [code,text] of [['en','English'],['zh','简体中文']]){
+        const track=document.createElement('track');
+        track.kind='captions';track.label=text;track.srclang=code;
+        track.src='films/motion.'+code+'.vtt';
+        track.oncuechange=drawCaption;
+        film.append(track);
+      }
+    }
+    $('repeat').hidden=key!=='atlas';
+    $('caseViewer').hidden=key!=='atlas';
+    film.loop=key==='atlas';pressed($('repeat'),film.loop);
+    film.poster='view/'+key+'.webp';film.src='films/'+key+'.mp4';
     $('download').href=film.src;
-    stopAll();modal.showModal();modal.scrollTop=0;syncHero();film.play().catch(()=>{});
+    stopAll();if(!modal.open)modal.showModal();
+    modal.scrollTop=0;syncHero();captions();
+    film.ontimeupdate();
+    film.onloadedmetadata=()=>{captions();film.ontimeupdate()};
+    if(autoplay)film.play().catch(()=>{});
   }
   on('film',openFilm);
-  modal.onclose=()=>{film.pause();film.removeAttribute('src');film.load();lastTrigger?.focus({preventScroll:true});syncHero()};
-  modal.onclick=e=>{if(e.target===modal && !modal.matches(':hover'))modal.close()};
+  modal.onclose=()=>{
+    // A close event can arrive after a new deep link has opened the player.
+    if(modal.open)return;
+    film.pause();film.onloadedmetadata=null;film.ontimeupdate=null;
+    film.replaceChildren();film.removeAttribute('src');film.load();
+    if(links[location.hash]===modal.dataset.cut)history.replaceState(null,'',location.pathname+location.search);
+    lastTrigger?.focus({preventScroll:true});syncHero();
+  };
+  modal.onclick=e=>{
+    if(e.target!==modal)return;
+    const box=modal.getBoundingClientRect();
+    if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom)modal.close();
+  };
   $('close').onclick=()=>modal.close();
+  function fromLink(){
+    const key=links[location.hash];
+    if(key)openFilm(key,document.querySelector('[data-film="'+key+'"]'),false);
+  }
+  window.addEventListener('hashchange',fromLink);
+  fromLink();
 })();
 
 (() => {

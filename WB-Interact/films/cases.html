@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Atlas · Case viewer · WB-Interact</title>
+<meta name="description" content="Inspect 108 humanoid motions, each with its own instructions. Follow the arms, waist and gait frame by frame.">
+<meta name="theme-color" content="#07111a">
+<style>
+@font-face{font-family:Space;src:url(../fonts/space.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Manrope;src:url(../fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--bg:#07111a;--panel:#10212d;--line:#273945;--text:#f5f8f7;--dim:#afc1ca;--accent:#7ae8d6;--type:Space,Arial,sans-serif;--mono:ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--bg);font:500 15px/1.52 Manrope,Arial,sans-serif}
+button,a,input,select{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,a{background:none;border:0;text-decoration:none;padding:0}
+a:hover,button:hover{color:var(--accent)}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+.shell{max-width:1376px;width:92%;margin:auto}
+header,nav,section,.tabs,.chooser,.pages,.controls,.info,footer,.brand,.paging{display:flex;align-items:center;gap:14px}
+header{justify-content:space-between;padding:21px 0;border-bottom:1px solid var(--line);font-size:14px}
+.brand{font:680 21px var(--type);letter-spacing:-.04em;gap:10px}
+.brand svg{width:33px;color:var(--accent)}
+header>a:last-child{color:var(--accent);font-weight:650}
+nav{margin:27px 0 22px;justify-content:space-between;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font:570 clamp(34px,4.4vw,62px)/1 var(--type);letter-spacing:-.055em}
+h1 small{color:var(--accent);font:500 12px/1.4 var(--mono);letter-spacing:.08em;display:block;margin-bottom:8px}
+.tabs{gap:0;border:1px solid var(--line);border-radius:52px;padding:4px}
+.tabs button{min-height:42px;padding:0 19px;border-radius:52px;font-weight:660}
+.tabs span{font:12px var(--mono);opacity:.73;margin-left:5px}
+button[aria-pressed=true]{color:#041718;background:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,2.22fr) minmax(300px,1fr);gap:clamp(18px,2vw,34px);align-items:start}
+article{min-width:0}
+section,.info{min-height:54px;justify-content:space-between}
+h2{font:590 clamp(18px,2vw,29px)/1.12 var(--type);letter-spacing:-.03em}
+.pages{gap:5px}
+.pages button,select,.paging button{min-width:34px;min-height:34px;padding:5px;border:1px solid var(--line);border-radius:7px;font:500 13px var(--mono);background:#10202e}
+.pages button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#13312f}
+#grid{position:relative;background:#07121b;aspect-ratio:1821/849;isolation:isolate}
+canvas{display:block;width:100%;height:auto}
+#wall{width:100%;height:100%}
+#tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:.7067% .3844%}
+#tiles button{border:2px solid transparent;position:relative;background:none}
+#tiles button:hover{border-color:#f3f9fa}
+#tiles button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px #0006 inset,0 0 0 1px #000e}
+#tiles button[aria-pressed=true]::after{position:absolute;top:0;right:0;content:"";border:8px solid var(--accent);border-bottom-color:transparent;border-left-color:transparent}
+#notice{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#07111ac9;padding:20px}
+[hidden]{display:none!important}
+.controls{margin:19px 0 16px;gap:14px}
+#play{min-width:76px;min-height:38px;background:var(--text);border-radius:48px;font-weight:750;color:var(--bg);font-size:14px}
+#play:hover{background:var(--accent)}
+input{min-width:0;flex:1;accent-color:var(--accent);height:19px;margin:0}
+output{white-space:nowrap;font:13px var(--mono);color:var(--dim)}
+.details{font-size:14px;color:var(--dim);max-width:65ch}
+.legend{display:flex;gap:20px;flex-wrap:wrap;color:var(--dim);font-size:13px;margin-top:12px}
+.legend b,.keys{font:600 12px var(--mono);display:inline-flex;gap:2px;margin-right:6px}
+kbd{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;background:#77e6d6;color:#07111a}
+kbd[data-k=W]{background:#c5a2ff}kbd[data-k=R]{background:#ffad7d}
+.info{gap:10px;font:14px var(--mono);color:var(--accent)}
+.paging{gap:4px}.paging button{font:18px/1 var(--type);color:var(--text)}
+#detail{background:#102430}
+#who{font-weight:700;margin:15px 0 6px}
+#who span{color:var(--dim);font-weight:500}
+#cues{display:grid;gap:10px}
+.cue{text-align:left;border-radius:9px;font-size:14px;line-height:1.43;display:block;padding:10px 13px 12px;background:var(--panel);color:var(--dim);border:1px solid transparent}
+.cue strong{display:flex;align-items:center;gap:6px;font:12px var(--mono);margin-bottom:6px}
+.cue[aria-current=true]{background:#0e292c;border-color:#49988e;color:white}
+.cue[aria-current=true] strong{color:var(--accent)}
+.cue[aria-current=true] strong::after{content:"ACTIVE";margin-left:auto;font-size:10px}
+.cue:hover{border-color:var(--accent)}
+footer{padding:18px 0 26px;border-top:1px solid var(--line);margin-top:34px;color:var(--dim);font-size:12px;justify-content:space-between;flex-wrap:wrap}
+video{width:1px;height:1px;position:fixed;bottom:0;left:0;pointer-events:none}
+@media(max-width:960px){
+ .shell{width:94%}.layout{grid-template-columns:minmax(0,1.93fr) minmax(235px,1fr);gap:16px}
+ .tabs button{padding:0 12px;font-size:14px}.controls{gap:9px}.details,.cue{font-size:13px}
+ .info{font-size:12px}.legend{gap:10px}.cue[aria-current=true] strong::after{content:""}
+}
+@media(max-width:740px){
+ header{padding:14px 0;font-size:13px}.brand{font-size:17px}.brand svg{width:25px}
+ .shell{width:92%}nav{margin:17px 0 5px;gap:14px}h1{font-size:30px}h1 small{font-size:10px;margin-bottom:4px}
+ .layout{display:block}.tabs{width:100%;padding:3px}.tabs button{flex:1;padding:0 5px;min-height:34px;font-size:13px}
+ .tabs span{margin-left:1px;font-size:10px}
+ section{min-height:62px;gap:4px}h2{font-size:17px;max-width:70%}
+ .pages{gap:3px}.pages button{min-width:26px;min-height:32px;padding:0}
+ .controls{margin:12px 0}.controls output{font-size:11px}#play{font-size:12px;min-height:33px;min-width:54px}
+ .details{font-size:12px}.legend{display:none}.info{font-size:14px;min-height:48px}
+ #detail{max-width:390px;margin:auto}.cue{font-size:14px}.cue[aria-current=true] strong::after{content:"ACTIVE"}
+ .paging button{width:41px}.chooser{display:block}footer{margin-top:23px;gap:6px}
+}
+@media(max-width:418px){.tabs span{display:none}.tabs button{font-size:12px}.controls{gap:6px}select{font-size:11px;padding:2px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <a class="brand" href="../#films"><svg viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="round" aria-hidden="true"><path d="M2 17C13 17 12 3 20 3S27 17 38 17M2 25H38"/></svg>WB-Interact</a>
+ <a href="../#motion-atlas">Watch Motion Atlas ↗</a>
+</header>
+<main>
+ <nav aria-label="Case collection">
+  <h1><small>MOTION ATLAS &nbsp; / &nbsp; 108 CASES</small>Case viewer</h1>
+  <div class="tabs">
+   <button data-group="atlas">References <span>48</span></button>
+   <button data-group="pred">Predictions <span>12</span></button>
+   <button data-group="sim">Simulations <span>48</span></button>
+  </div>
+ </nav>
+ <div class="layout">
+  <article>
+   <section><h2 id="title"></h2><div class="pages" aria-label="Case pages" id="pages"></div></section>
+   <div id="grid">
+    <canvas id="wall" width="1821" height="849" aria-hidden="true"></canvas>
+    <div id="tiles" role="group" aria-label="Select a motion to inspect"></div>
+    <div id="notice" role="status">Loading motion…</div>
+   </div>
+   <div class="controls">
+    <button id="play">Play</button>
+    <input id="cursor" type="range" aria-label="Time in this scene" min="0" value="0" max="239" step="1">
+    <output id="readout" for="cursor"></output>
+    <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select>
+   </div>
+   <p class="details">Select a tile to follow one robot. Click an instruction to replay its interval. The colored tracks show when each request is active.</p>
+   <div class="legend"><span><b><kbd>L</kbd></b>Left arm</span><span><b><kbd data-k="W">W</kbd></b>Waist</span><span><b><kbd data-k="R">R</kbd></b>Right arm</span></div>
+  </article>
+  <aside aria-label="Selected motion">
+   <div class="info"><span id="case" aria-live="polite"></span><div class="paging"><button id="prev" aria-label="Previous case">←</button><button id="next" aria-label="Next case">→</button></div></div>
+   <canvas id="detail" width="616" height="478" aria-label="Selected robot replay"></canvas>
+   <p id="who"></p>
+   <div id="cues"></div>
+  </aside>
+ </div>
+</main>
+<footer><span>WB-Interact &nbsp; / &nbsp; Motion Data by Bones Studio</span><span>G1 references and offline predictions &nbsp; · &nbsp; X2 Ultra in MuJoCo</span></footer>
+</div>
+<video id="reel" src="atlas.mp4" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<script>
+'use strict';
+const pages=[{"key":"ref1","group":"atlas","title":"A cue for one arm","label":"G1 reference","start":480,"length":180,"items":[{"id":"si-612-022","gait":[[0,180,"Side-step to the left"]],"cues":[[53,128,"L","Take the left arm in front of the body above the head."]],"source":83},{"id":"w2si-713-015","gait":[[0,180,"Side-step to the left"]],"cues":[[57,124,"L","Move back behind you high with the left arm."]],"source":377},{"id":"si-68-008","gait":[[0,180,"Side-step to the left"]],"cues":[[52,128,"L","Move the left arm straight up high overhead."]],"source":107},{"id":"si-369-003","gait":[[0,180,"Side-step to the left"]],"cues":[[68,112,"L","Stretch your left arm forward high overhead, holding it there."]],"source":360},{"id":"si-683-015","gait":[[0,180,"Side-step to the left"]],"cues":[[60,152,"R","Reach your right arm up high, and hold."]],"source":520},{"id":"si-456-004","gait":[[0,180,"Side-step to the left"]],"cues":[[68,112,"R","Reach your right arm out sideways above the head, holding it there."]],"source":26},{"id":"si-117-022","gait":[[0,180,"Side-step to the left"]],"cues":[[57,123,"R","Reach out sideways to mid height with the right arm, holding it there."]],"source":295},{"id":"w2si-406-020","gait":[[0,180,"Walk forward"]],"cues":[[59,122,"R","Swing your right arm out to the side above the head."]],"source":70},{"id":"st2c-254-019","gait":[[0,180,"Stand still"]],"cues":[[68,112,"L","Stretch out sideways high with the left arm, holding it there."]],"source":33},{"id":"st2c-133-020","gait":[[0,180,"Walk in a circle"]],"cues":[[44,136,"R","Swing behind the body high overhead with the right arm."]],"source":395},{"id":"st2c-536-011","gait":[[0,40,"Stand still"],[40,180,"Walk in a circle"]],"cues":[[67,114,"R","Take down high with the right arm."]],"source":260},{"id":"si-26-021","gait":[[0,180,"Side-step to the left"]],"cues":[[45,135,"R","Sweep down below the waist with the right arm."]],"source":281}]},{"key":"ref2","group":"atlas","title":"Coordinate both arms","label":"G1 reference","start":660,"length":180,"items":[{"id":"w2si-593-002","gait":[[0,180,"Walk forward"]],"cues":[[44,136,"LR","Extend up high with both arms and hold it there."]],"source":123},{"id":"si-22-009","gait":[[0,180,"Side-step to the left"]],"cues":[[44,136,"LR","Bring forward high overhead with both arms."]],"source":389},{"id":"st2c-551-009","gait":[[0,180,"Walk in a circle"]],"cues":[[6,174,"LR","Swing across the chest high overhead with both arms, twice."]],"source":308},{"id":"st2c-203-020","gait":[[0,180,"Walk in a circle"]],"cues":[[44,136,"LR","Move both arms in across the chest above the head."]],"source":318},{"id":"st2c-223-004","gait":[[0,127,"Stand still"],[127,180,"Walk in a circle"]],"cues":[[68,112,"LR","Extend the left arm inward and the right arm moves behind the body."]],"source":173},{"id":"st2c-193-010","gait":[[0,180,"Walk in a circle"]],"cues":[[44,136,"LR","Sweep the left arm out sideways while the right arm moves ahead of the body."]],"source":395},{"id":"si-228-025","gait":[[0,180,"Side-step to the left"]],"cues":[[44,136,"LR","Bring your arms ahead of the body high."]],"source":354},{"id":"st2c-318-019","gait":[[0,180,"Stand still"]],"cues":[[53,127,"LR","Extend your left arm in front of the body high overhead and hold it there, and move backward low with the right arm."]],"source":52},{"id":"st2c-707-024","gait":[[0,180,"Walk in a circle"]],"cues":[[50,130,"LR","Bring your left arm down below the waist, and extend your right arm across the chest to shoulder height, and hold."]],"source":387},{"id":"si-220-007","gait":[[0,180,"Side-step to the left"]],"cues":[[44,136,"LR","Move the left arm out to the side while the right arm goes inward."]],"source":187},{"id":"st2c-567-012","gait":[[0,180,"Stand still"]],"cues":[[44,136,"LR","Sweep the left arm out sideways and the right arm moves ahead of the body."]],"source":75},{"id":"st2c-714-016","gait":[[0,159,"Stand still"],[159,180,"Walk in a circle"]],"cues":[[68,112,"LR","Reach the left arm inward while the right arm moves behind the body."]],"source":141}]},{"key":"ref3","group":"atlas","title":"Add a second gesture","label":"G1 reference","start":840,"length":180,"items":[{"id":"st2c-606-010","gait":[[0,180,"Stand still"]],"cues":[[6,98,"R","Swing out away from the body below the waist with the right arm."],[79,123,"L","Stretch in across the chest high with the left arm, and hold."]],"source":73},{"id":"st2c-186-007","gait":[[0,180,"Stand still"]],"cues":[[75,119,"R","Sweep out sideways to mid height with the right arm."],[79,154,"L","Move your left arm in front of the body high."]],"source":74},{"id":"st2c-108-020","gait":[[0,180,"Walk in a circle"]],"cues":[[77,152,"R","Move the right arm inward to shoulder height."],[79,147,"L","Move the left arm back behind you high."]],"source":309},{"id":"st2c-322-011","gait":[[0,180,"Stand still"]],"cues":[[46,90,"L","Extend the left arm upward high, and hold."],[79,144,"R","Reach downward at chest level with the right arm and hold it there."]],"source":85},{"id":"st2c-513-016","gait":[[0,180,"Stand still"]],"cues":[[62,112,"L","Stretch the left arm backward to shoulder height and hold it there."],[79,142,"R","Take your right arm out away from the body high."]],"source":46},{"id":"si-495-013","gait":[[0,180,"Side-step to the left"]],"cues":[[78,170,"L","Extend the left arm behind the body low and hold it there."],[79,123,"R","Stretch the right arm backward high, and hold."]],"source":405},{"id":"st2c-498-001","gait":[[0,17,"Stand still"],[17,180,"Walk in a circle"]],"cues":[[50,142,"L","Bring the left arm ahead of the body to shoulder height."],[79,123,"R","Extend in front of the body low by your side with the right arm and hold it there."]],"source":283},{"id":"st2c-377-007","gait":[[0,40,"Stand still"],[40,180,"Walk in a circle"]],"cues":[[72,116,"R","Reach the right arm across the chest below the waist, holding it there."],[79,131,"L","Take inward high overhead with the left arm."]],"source":260},{"id":"si-691-021","gait":[[0,180,"Side-step to the left"]],"cues":[[0,12,"R","Swing your right arm straight up low by your side."],[66,115,"LR","Reach inward above the head with the left arm, and hold, and stretch your right arm upward above the head, and hold."]],"source":326},{"id":"si-155-017","gait":[[0,180,"Side-step to the left"]],"cues":[[60,120,"L","Reach the left arm inward above the head and hold it there."],[145,180,"LR","Take the left arm inward while the right arm goes behind the body."]],"source":72},{"id":"si-296-016","gait":[[0,180,"Side-step to the left"]],"cues":[[44,136,"LR","Move down low by your side with both arms."],[179,180,"R","Reach the right arm upward low by your side, holding it there."]],"source":409},{"id":"st2c-605-008","gait":[[0,30,"Stand still"],[30,180,"Walk in a circle"]],"cues":[[68,112,"R","Bring inward high overhead with the right arm."],[110,159,"L","Extend the left arm ahead of the body to shoulder height, holding it there."]],"source":270}]},{"key":"ref4","group":"atlas","title":"Turn, reach and step","label":"G1 reference","start":1020,"length":180,"items":[{"id":"st2c-316-020","gait":[[0,180,"Stand still"]],"cues":[[68,113,"W","Rotate your torso to the right side."],[106,180,"LR","Sweep toward the ground below the waist with both arms."]],"source":61},{"id":"st2c-699-019","gait":[[0,180,"Walk in a circle"]],"cues":[[68,120,"W","Rotate the torso to the left side."],[106,150,"LR","Extend your left arm down low by your side, and hold, and take backward to shoulder height with the right arm."]],"source":420},{"id":"si-537-001","gait":[[0,180,"Side-step to the left"]],"cues":[[68,112,"W","Turn the upper body to the right side."],[69,132,"LR","Stretch your arms up above the head, and hold."]],"source":245},{"id":"si-669-021","gait":[[0,180,"Side-step to the left"]],"cues":[[68,112,"W","Rotate your torso to the left side."],[80,138,"LR","Move both arms up below the waist."]],"source":41},{"id":"st2c-284-014","gait":[[0,180,"Walk in a circle"]],"cues":[[68,112,"W","Twist the upper body to the right side."],[99,180,"LR","Stretch the left arm down and the right arm moves downward."]],"source":384},{"id":"st2c-163-010","gait":[[0,180,"Walk in a circle"]],"cues":[[0,68,"LR","Bring the left arm straight up while the right arm moves out away from the body."],[68,112,"W","Twist the upper body to the left side."]],"source":353},{"id":"w2si-185-006","gait":[[0,180,"Side-step to the left"]],"cues":[[68,112,"W","Rotate your torso to the right side."],[85,136,"LR","Extend the left arm backward while the right arm moves backward."],[170,180,"LR","Bring the left arm across the chest while the right arm goes in front of the body."]],"source":342},{"id":"si-144-006","gait":[[0,180,"Side-step to the left"]],"cues":[[68,112,"W","Twist your torso to the left side."]],"source":513},{"id":"st2c-454-021","gait":[[0,175,"Stand still"],[175,180,"Walk in a circle"]],"cues":[[44,136,"LR","Sweep both arms backward high overhead."]],"source":125},{"id":"si-512-016","gait":[[0,180,"Side-step to the left"]],"cues":[[0,31,"L","Extend across the chest to shoulder height with the left arm and hold it there."],[44,136,"LR","Move your arms backward above the head."],[172,180,"LR","Swing both arms in front of the body low by your side."]],"source":157},{"id":"w2si-445-017","gait":[[0,26,"Walk forward"],[26,180,"Side-step to the left"]],"cues":[[67,114,"L","Sweep the left arm toward the ground high."]],"source":314},{"id":"st2c-118-018","gait":[[0,180,"Walk in a circle"]],"cues":[[61,119,"L","Reach upward high with the left arm, and hold."],[149,180,"LR","Stretch both arms downward low by your side, holding it there."]],"source":346}]},{"key":"restore","group":"pred","title":"Restore a gesture","label":"G1 offline prediction","start":1380,"length":180,"items":[{"id":"st2c-465-003","gait":[[0,180,"Walk in a circle"]],"cues":[[76,150,"R","Reach toward the ground to shoulder height with the right arm and hold it there."],[79,128,"L","Stretch the left arm across the chest high and hold it there."]],"source":317},{"id":"st2c-308-021","gait":[[0,47,"Stand still"],[47,180,"Walk in a circle"]],"cues":[[70,119,"L","Stretch your left arm across the chest above the head and hold it there."],[79,132,"R","Swing downward high overhead with the right arm."]],"source":258},{"id":"si-678-005","gait":[[0,180,"Side-step to the left"]],"cues":[[49,126,"L","Bring back behind you high overhead with the left arm."],[79,133,"R","Bring the right arm in across the chest high."]],"source":152},{"id":"st2c-673-018","gait":[[0,180,"Stand still"]],"cues":[[60,109,"L","Stretch your left arm inward high, and hold."],[79,133,"R","Take the right arm across the chest high."]],"source":131},{"id":"si-318-000","gait":[[0,180,"Side-step to the left"]],"cues":[[78,127,"L","Sweep in across the chest low by your side with the left arm."],[79,128,"R","Reach the right arm out away from the body high overhead and hold it there."],[172,180,"LR","Reach the left arm inward while the right arm goes back behind you."]],"source":270},{"id":"si-10-016","gait":[[0,180,"Side-step to the left"]],"cues":[[53,104,"W","Rotate your torso to the left side."],[79,180,"LR","Sweep your arms across the chest high overhead."]],"source":325},{"id":"st2c-718-021","gait":[[0,180,"Stand still"]],"cues":[[74,127,"R","Bring your right arm down high."],[79,129,"L","Reach the left arm out sideways low by your side and hold it there."]],"source":84},{"id":"st2c-642-012","gait":[[0,180,"Stand still"]],"cues":[[16,119,"LR","Move the left arm out away from the body while the right arm moves back behind you."],[79,128,"W","Turn your torso to the right side."],[141,180,"L","Take up at chest level with the left arm."]],"source":76},{"id":"si-585-020","gait":[[0,180,"Side-step to the left"]],"cues":[[45,98,"L","Sweep downward high overhead with the left arm."],[79,128,"R","Extend across the chest at chest level with the right arm and hold it there."]],"source":68},{"id":"st2c-421-025","gait":[[0,180,"Walk in a circle"]],"cues":[[61,110,"R","Extend the right arm behind the body to shoulder height, and hold."],[79,132,"L","Swing your left arm downward high overhead."]],"source":400},{"id":"st2c-238-014","gait":[[0,180,"Walk in a circle"]],"cues":[[78,127,"R","Extend down above the head with the right arm, and hold."],[79,128,"L","Sweep out sideways high with the left arm."]],"source":371},{"id":"st2c-537-004","gait":[[0,180,"Stand still"]],"cues":[[69,118,"L","Extend your left arm out to the side high, and hold."],[79,128,"R","Stretch downward low with the right arm and hold it there."]],"source":118}]},{"key":"sim1","group":"sim","title":"Gesture through a sidestep","label":"X2 Ultra physics replay","start":2160,"length":240,"items":[{"id":"si-196-005","gait":[[0,240,"Side-step to the left"]],"cues":[[116,208,"LWR","Bring the left arm out to the side and the right arm moves forward, and turn the upper body to the right side."]],"source":460},{"id":"si-519-023","gait":[[0,240,"Side-step to the left"]],"cues":[[88,153,"LR","Take the left arm out to the side to shoulder height, and reach your right arm toward the ground to shoulder height, and hold."]],"source":397},{"id":"si-335-021","gait":[[0,240,"Side-step to the left"]],"cues":[[86,156,"LR","Stretch downward low with the right arm, holding it there, and extend back behind you high with the left arm and hold it there."]],"source":99},{"id":"si-365-000","gait":[[0,240,"Side-step to the left"]],"cues":[[83,158,"LR","Swing the left arm inward while the right arm goes backward."]],"source":19},{"id":"si-625-022","gait":[[0,240,"Side-step to the left"]],"cues":[[83,157,"LR","Take the left arm behind the body while the right arm moves across the chest."]],"source":453},{"id":"si-199-021","gait":[[0,240,"Side-step to the left"]],"cues":[[74,166,"LR","Move the left arm forward and the right arm moves up."]],"source":418},{"id":"si-571-009","gait":[[0,240,"Side-step to the left"]],"cues":[[83,158,"LR","Take the right arm across the chest to mid height, and reach upward high overhead with the left arm, and hold."],[166,221,"L","Take your left arm upward to mid height."]],"source":414},{"id":"si-545-002","gait":[[0,240,"Side-step to the left"]],"cues":[[74,166,"LWR","Move the left arm out away from the body while the right arm moves straight up, and turn the upper body to the left side."]],"source":293},{"id":"si-564-026","gait":[[0,240,"Side-step to the left"]],"cues":[[74,166,"LR","Sweep the left arm out away from the body while the right arm moves behind the body."]],"source":366},{"id":"si-498-019","gait":[[0,240,"Side-step to the left"]],"cues":[[98,142,"L","Stretch your left arm out to the side high, holding it there."],[211,240,"LR","Bring the left arm toward the ground while the right arm goes across the chest."]],"source":250},{"id":"si-651-005","gait":[[0,240,"Side-step to the left"]],"cues":[[74,166,"LWR","Move both arms back behind you above the head, and rotate the upper body to the right side."]],"source":432},{"id":"w2si-685-010","gait":[[0,240,"Side-step to the left"]],"cues":[[48,140,"R","Take your right arm back behind you below the waist."],[109,201,"L","Move your left arm behind the body low by your side."]],"source":345}]},{"key":"sim2","group":"sim","title":"Follow a circular path","label":"X2 Ultra physics replay","start":2400,"length":240,"items":[{"id":"st2c-220-014","gait":[[0,240,"Walk in a circle"]],"cues":[[83,175,"LR","Sweep across the chest above the head with both arms."]],"source":360},{"id":"st2c-691-010","gait":[[0,240,"Walk in a circle"]],"cues":[[114,194,"LR","Move the left arm back behind you while the right arm moves ahead of the body."]],"source":360},{"id":"st2c-446-016","gait":[[0,240,"Walk in a circle"]],"cues":[[91,183,"LR","Reach the left arm downward while the right arm moves toward the ground."]],"source":360},{"id":"st2c-194-024","gait":[[0,240,"Walk in a circle"]],"cues":[[129,192,"LWR","Stretch the left arm in front of the body while the right arm moves out sideways, and rotate the torso to the left side."]],"source":360},{"id":"st2c-580-022","gait":[[0,240,"Walk in a circle"]],"cues":[[86,178,"LR","Bring the left arm toward the ground while the right arm moves across the chest."]],"source":360},{"id":"st2c-329-012","gait":[[0,240,"Walk in a circle"]],"cues":[[88,180,"LWR","Bring the left arm downward while the right arm goes in across the chest, and turn the torso to the right side."]],"source":360},{"id":"st2c-481-007","gait":[[0,240,"Walk in a circle"]],"cues":[[74,166,"LR","Sweep the left arm upward while the right arm goes toward the ground."]],"source":311},{"id":"st2c-342-025","gait":[[0,240,"Walk in a circle"]],"cues":[[89,152,"L","Take the left arm toward the ground low by your side."]],"source":336},{"id":"st2c-362-014","gait":[[0,240,"Walk in a circle"]],"cues":[[132,190,"LR","Bring the left arm ahead of the body and the right arm moves back behind you."]],"source":360},{"id":"st2c-40-016","gait":[[0,14,"Stand still"],[14,240,"Walk in a circle"]],"cues":[[74,166,"LR","Move your arms upward high."]],"source":286},{"id":"st2c-279-004","gait":[[0,29,"Stand still"],[29,240,"Walk in a circle"]],"cues":[[74,166,"LR","Move the left arm in across the chest while the right arm goes toward the ground."]],"source":271},{"id":"st2c-678-018","gait":[[0,3,"Stand still"],[3,240,"Walk in a circle"]],"cues":[[74,166,"R","Move the right arm toward the ground low by your side."]],"source":297}]},{"key":"sim3","group":"sim","title":"Track different gaits","label":"X2 Ultra physics replay","start":2640,"length":240,"items":[{"id":"w2si-309-021","gait":[[0,240,"Walk forward"]],"cues":[[63,156,"LR","Bring forward high with both arms."]],"source":0},{"id":"w2si-402-023","gait":[[0,240,"Walk forward"]],"cues":[[87,155,"L","Take the left arm backward above the head."]],"source":79},{"id":"w2si-298-005","gait":[[0,240,"Walk forward"]],"cues":[[84,158,"LR","Bring the left arm upward while the right arm moves out to the side."]],"source":38},{"id":"w2si-489-012","gait":[[0,240,"Walk forward"]],"cues":[[75,167,"LR","Stretch the left arm straight up while the right arm moves upward."]],"source":18},{"id":"st2c-106-009","gait":[[0,240,"Stand still"]],"cues":[[74,167,"LR","Sweep your arms behind the body above the head."]],"source":29},{"id":"st2c-591-011","gait":[[0,240,"Stand still"]],"cues":[[64,156,"LR","Bring the left arm up while the right arm moves up."]],"source":0},{"id":"st2c-405-020","gait":[[0,240,"Stand still"]],"cues":[[75,167,"LR","Sweep both arms straight up low."]],"source":35},{"id":"st2c-534-005","gait":[[0,240,"Stand still"]],"cues":[[98,143,"LR","Extend the left arm toward the ground while the right arm moves across the chest."],[154,240,"LR","Take the left arm upward while the right arm moves toward the ground."]],"source":1},{"id":"w2si-79-025","gait":[[0,240,"Walk forward"]],"cues":[[75,167,"LR","Sweep your arms out sideways to mid height."]],"source":67},{"id":"st2c-583-004","gait":[[0,240,"Stand still"]],"cues":[[95,147,"LR","Move the left arm across the chest high, and sweep your right arm inward high overhead."]],"source":58},{"id":"w2si-109-019","gait":[[0,8,"Walk forward"],[8,240,"Side-step to the left"]],"cues":[[97,144,"R","Sweep toward the ground above the head with the right arm."]],"source":332},{"id":"st2c-437-016","gait":[[0,240,"Stand still"]],"cues":[[75,132,"LR","Extend both arms straight up to shoulder height, and hold."],[202,240,"L","Bring the left arm up low."]],"source":0}]},{"key":"sim4","group":"sim","title":"From standing to walking","label":"X2 Ultra physics replay","start":2880,"length":240,"items":[{"id":"st2c-677-023","gait":[[0,184,"Stand still"],[184,240,"Walk in a circle"]],"cues":[[90,150,"LR","Stretch in front of the body at chest level with the right arm and hold it there, and stretch your left arm across the chest high, holding it there."]],"source":116},{"id":"st2c-225-004","gait":[[0,55,"Stand still"],[55,240,"Walk in a circle"]],"cues":[[87,153,"R","Reach the right arm out to the side at chest level and hold it there."],[101,148,"L","Sweep your left arm toward the ground above the head."]],"source":245},{"id":"st2c-196-012","gait":[[0,176,"Stand still"],[176,240,"Walk in a circle"]],"cues":[[74,166,"LWR","Sweep the left arm straight up while the right arm moves behind the body, and rotate the upper body to the right side."]],"source":124},{"id":"st2c-80-019","gait":[[0,39,"Stand still"],[39,240,"Walk in a circle"]],"cues":[[95,145,"R","Extend the right arm upward high, and hold."]],"source":261},{"id":"st2c-471-013","gait":[[0,26,"Stand still"],[26,240,"Walk in a circle"]],"cues":[[91,150,"LR","Stretch the left arm backward while the right arm moves straight up."]],"source":274},{"id":"st2c-63-024","gait":[[0,176,"Stand still"],[176,240,"Walk in a circle"]],"cues":[[94,146,"LR","Bring in across the chest at chest level with the right arm, and extend out to the side low by your side with the left arm and hold it there."]],"source":124},{"id":"st2c-649-003","gait":[[0,31,"Stand still"],[31,240,"Walk in a circle"]],"cues":[[82,158,"LR","Sweep the left arm forward while the right arm goes out to the side."]],"source":269},{"id":"st2c-587-021","gait":[[0,198,"Stand still"],[198,240,"Walk in a circle"]],"cues":[[0,26,"L","Extend your left arm toward the ground low by your side, and hold."],[99,143,"LR","Reach forward high overhead with both arms, and hold."]],"source":103},{"id":"st2c-171-010","gait":[[0,238,"Stand still"],[238,240,"Walk in a circle"]],"cues":[[89,154,"LR","Stretch the left arm backward and the right arm moves in front of the body."]],"source":63},{"id":"st2c-298-023","gait":[[0,192,"Stand still"],[192,240,"Walk in a circle"]],"cues":[[87,153,"LR","Bring the left arm in across the chest while the right arm moves forward."],[223,240,"L","Take your left arm out to the side low."]],"source":108},{"id":"st2c-451-000","gait":[[0,235,"Stand still"],[235,240,"Walk in a circle"]],"cues":[[99,143,"LR","Stretch your left arm ahead of the body low by your side and hold it there, and sweep loosely low by your side with the right arm."]],"source":66},{"id":"w2si-407-020","gait":[[0,240,"Walk forward"]],"cues":[[86,157,"LR","Move your arms in across the chest to mid height."]],"source":38}]}];
+const $=id=>document.getElementById(id),video=$('reel'),wall=$('wall').getContext('2d'),detail=$('detail').getContext('2d');
+const buttons=Array.from(document.querySelectorAll('[data-group]'));
+const pad=n=>String(n).padStart(2,'0');
+const pressed=(b,state)=>b.setAttribute('aria-pressed',String(state));
+const channels={L:'Left arm',W:'Waist',R:'Right arm'};
+let page,offset=0,slot=0,frame=0,initial=0,playing=false,scrubbing=false;
+function button(label,callback){
+ const el=document.createElement('button');el.textContent=label;el.onclick=callback;return el;
+}
+function key(code){
+ const tag=document.createElement('kbd');tag.textContent=code;tag.dataset.k=code;tag.title=channels[code];return tag;
+}
+function link(){
+ const hash='#'+page.key+'-'+(slot+1);
+ if(location.hash!==hash)history.replaceState(null,'',hash);
+}
+function showFrame(j){
+ const item=page.items[slot];
+ frame=j;
+ $('cursor').value=j;
+ $('readout').textContent=(j/25).toFixed(2)+' / '+(page.length/25).toFixed(1)+' s';
+ const gait=item.gait.find(([a,b])=>j>=a&&j<b)[2];
+ const label=page.label+' · '+gait;
+ if($('who').textContent!==label){
+   const span=document.createElement('span');span.textContent=' · '+gait;
+   $('who').replaceChildren(page.label,span);
+ }
+ [...$('cues').children].forEach((el,i)=>{
+    const [a,b]=item.cues[i],active=String(j>=a&&j<b);
+    if(el.getAttribute('aria-current')!==active)el.setAttribute('aria-current',active);
+ });
+}
+function draw(mediaTime){
+ if(!page||video.readyState<2||video.seeking)return;
+ const j=Math.floor(mediaTime*25+0.0001)-page.start;
+ if(j<0||j>=page.length)return;
+ const sx=video.videoWidth/1920,sy=video.videoHeight/1080;
+ wall.drawImage(video,48*sx,160*sy,1821*sx,849*sy,0,0,1821,849);
+ const width=page.group==='pred'?299:307;
+ const x=48+457*(slot%4)+450-width,y=160+285*Math.floor(slot/4);
+ detail.drawImage(video,x*sx,y*sy,width*sx,239*sy,0,0,width*2,478);
+ showFrame(j);
+ $('notice').hidden=true;
+}
+function seek(j){
+ initial=Math.min(Math.max(0,j),page.length-1);
+ if(video.readyState>=1)video.currentTime=(page.start+initial+.05)/25;
+}
+function playback(flag){
+ playing=flag;
+ $('play').textContent=flag?'Pause':'Play';
+ if(flag)video.play().catch(e=>{if(e.name!=='AbortError')playback(false)});
+ else video.pause();
+}
+function choose(k){
+ slot=k;
+ const item=page.items[slot];
+ $('case').textContent=pad(1+offset+slot)+' / '+item.id;
+ [...$('tiles').children].forEach((b,i)=>pressed(b,i===slot));
+ $('cues').replaceChildren(...item.cues.map(([a,b,c,text])=>{
+    const el=button('',()=>{seek(a);playback(true)});
+    const meta=document.createElement('strong');
+    const colors=document.createElement('span');colors.className='keys';
+    colors.replaceChildren(...[...c].map(key));
+    meta.append(colors,(a/25).toFixed(2)+' to '+(b/25).toFixed(2)+' s');
+    el.append(meta,text);el.className='cue';
+    return el;
+ }));
+ link();showFrame(frame);draw(video.currentTime);
+}
+function load(p,k=0){
+ page=p;frame=0;
+ $('title').textContent=p.title;
+ wall.clearRect(0,0,1821,849);
+ $('notice').hidden=false;
+ $('cursor').max=p.length-1;
+ const group=pages.filter(q=>q.group===p.group);
+ offset=group.indexOf(page)*12;
+ $('detail').width=(p.group==='pred'?299:307)*2;
+ buttons.forEach(b=>pressed(b,b.dataset.group===p.group));
+ $('pages').replaceChildren(...group.map((q,i)=>{
+    const b=button(String(i+1),()=>load(q));
+    b.setAttribute('aria-label',q.title);pressed(b,q===p);return b;
+ }));
+ $('pages').hidden=group.length===1;
+ $('tiles').replaceChildren(...p.items.map((item,i)=>{
+    const el=button('',()=>choose(i));
+    el.setAttribute('aria-label','Case '+(offset+i+1)+', '+item.id+' · '+item.cues[0][3]);
+    el.title=item.id;return el;
+ }));
+ choose(k);
+ const cues=p.items[k].cues;
+ const preferred=cues.length>1&&cues[1][0]<cues[0][1]?
+   (cues[1][0]+cues[0][1])/2:(cues[0][0]+cues[0][1])/2;
+ seek(playing?0:Math.floor(preferred));
+}
+function linked(){
+ const [name,k]=location.hash.slice(1).split('-');
+ const p=pages.find(p=>p.key===name)||pages.find(p=>p.key==='sim1');
+ load(p,/^(?:[1-9]|1[012])$/.test(k)?Number(k)-1:0);
+}
+function step(d){
+ const list=pages.filter(p=>p.group===page.group);
+ const i=(list.indexOf(page)*12+slot+d+list.length*12)%(list.length*12);
+ if(page===list[Math.floor(i/12)])choose(i%12);else load(list[Math.floor(i/12)],i%12);
+}
+buttons.forEach(b=>b.onclick=()=>load(pages.find(p=>p.group===b.dataset.group)));
+$('play').onclick=()=>playback(!playing);
+$('speed').onchange=()=>video.playbackRate=Number($('speed').value);
+$('cursor').oninput=e=>seek(Number(e.target.value));
+$('cursor').onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))playback(false);
+};
+$('cursor').onpointerdown=()=>{scrubbing=true;video.pause()};
+for(const event of ['pointerup','pointercancel'])document.addEventListener(event,()=>{if(scrubbing){scrubbing=false;playback(playing)}});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+video.onloadedmetadata=()=>seek(initial);
+video.onseeked=()=>draw(video.currentTime);
+video.onerror=()=>{$('notice').hidden=false;$('notice').textContent='Open this page alongside the Motion Atlas MP4 to replay these cases.'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)playback(false)});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||['BUTTON','INPUT','SELECT','A'].includes(e.target.tagName))return;
+ if(e.key===' '){e.preventDefault();playback(!playing)}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault();playback(false);seek(frame+(e.key==='ArrowRight'?1:-1));
+ }
+});
+window.addEventListener('hashchange',linked);
+function update(t,meta){
+ const now=meta?meta.mediaTime:video.currentTime;
+ if(playing&&!scrubbing&&!video.seeking&&video.readyState>=2){
+    if(now*25>=page.start+page.length-.001)seek(0);else draw(now);
+ }
+ requestFrame();
+}
+function requestFrame(){
+ if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(update);
+ else requestAnimationFrame(update);
+}
+linked();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)playback(true);
+requestFrame();
+</script>
+</body>
+</html>
